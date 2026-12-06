@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Design System v2.0 | Clínica Muana Milunga</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logo/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f7f4ee;
+        --surface: #fffdf9;
+        --ink: #143a2f;
+        --muted: #44534d;
+        --accent: #a9431e;
+        --cerulean: #0969a8;
+        --amber: #ee9e23;
+        --line: #d5cfc3;
+        --serif: 'Fraunces', Georgia, serif;
+        --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.62; }
+      .wrap { width: min(100%, 1220px); margin: 0 auto; padding: 0 clamp(1.2rem, 4vw, 2.8rem); }
+      header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); padding: 1rem 0; }
+      .head-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .head-title { font-size: 0.78rem; letter-spacing: 0.1em; font-weight: 600; }
+      .back-btn { padding: 0.55rem 1.1rem; border-radius: 8px; background: var(--ink); color: #fffdf9; text-decoration: none; font-size: 0.84rem; font-weight: 700; }
+      section { padding: 3.2rem 0; border-bottom: 1px solid var(--line); }
+      .eyebrow { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 0.55rem; }
+      h1 { font-family: var(--serif); font-size: clamp(2.2rem, 4.8vw, 3.6rem); margin: 0 0 0.8rem; line-height: 1.06; }
+      h2 { font-family: var(--serif); font-size: clamp(1.65rem, 3vw, 2.35rem); margin: 0 0 1.2rem; }
+      .lead { color: var(--muted); max-width: 64ch; margin: 0 0 1.8rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 1rem; }
+      .card { border: 1px solid var(--line); background: var(--surface); border-radius: 22px 6px 22px 6px; overflow: hidden; }
+      .logo-box { height: 170px; display: flex; align-items: center; justify-content: center; padding: 1.2rem; }
+      .logo-box--light { background: #fffdf9; }
+      .logo-box--linen { background: #efeae0; }
+      .logo-box--dark { background: #112f26; }
+      .logo-box img { max-height: 118px; width: auto; }
+      .swatch { height: 104px; display: flex; align-items: flex-end; padding: 0.85rem; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+      .sw-baobab { background: #143a2f; color: #fffdf9; }
+      .sw-cerulean { background: #0b8ad9; color: #ffffff; }
+      .sw-amber { background: #ee9e23; color: #143a2f; }
+      .sw-terracotta { background: #a9431e; color: #fffdf9; }
+      .sw-linen { background: #f7f4ee; color: #143a2f; border-bottom: 1px solid var(--line); }
+      .sw-obsidian { background: #0d1b17; color: #f2efe7; }
+      .meta { padding: 1rem; font-size: 0.83rem; }
+      .mono { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+      .desc { margin: 0.35rem 0 0; color: var(--muted); }
+      footer { padding: 2rem 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.82rem; color: var(--muted); }
+      footer a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap head-row">
+        <span class="mono head-title">CLÍNICA MUANA MILUNGA · DESIGN SYSTEM v2.0 (3D + NODE.JS)</span>
+        <a href="/" class="back-btn">Voltar ao Consultório Digital</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section>
+        <p class="eyebrow">Identidade Oficial Reconstruída em Vector</p>
+        <h1>Coroa de 13 Folhas Cerúleas &amp; Mãos Acolhedoras</h1>
+        <p class="lead">
+          Sistema visual e interactivo v2.0 combinando tipografia editorial Fraunces + Plus Jakarta
+          Sans, cantos orgânicos assimétricos em folha (<code>26px 6px 26px 6px</code>), escultura
+          3D PBR em Blender 5.3 e telemetria clínica Node.js.
+        </p>
+
+        <div class="grid">
+          <div class="card">
+            <div class="logo-box logo-box--light">
+              <img src="/assets/logo/muana-milunga-mark.svg" alt="Símbolo Oficial Muana Milunga" />
+            </div>
+            <div class="meta">
+              <strong>Emblema Principal (SVG)</strong>
+              <div class="mono">#0B8AD9 + #EE9E23</div>
+              <p class="desc">13 folhas botânicas e figura humana vital.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="logo-box logo-box--linen">
+              <img src="/assets/logo/muana-milunga-horizontal.svg" alt="Assinatura Horizontal Muana Milunga" />
+            </div>
+            <div class="meta">
+              <strong>Lockup Horizontal</strong>
+              <div class="mono">Cabeçalho &amp; Documentação</div>
+              <p class="desc">Aplicação institucional sobre linho quente.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="logo-box logo-box--dark">
+              <img src="/assets/logo/muana-milunga-mono-light.svg" alt="Versão Monocromática Clara" />
+            </div>
+            <div class="meta">
+              <strong>Monocromático Claro</strong>
+              <div class="mono">Sobre Verde Embondeiro</div>
+              <p class="desc">Uso institucional em faixas escuras.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="logo-box logo-box--light">
+              <img src="/assets/logo/muana-milunga-stacked.svg" alt="Assinatura Vertical Muana Milunga" />
+            </div>
+            <div class="meta">
+              <strong>Assinatura Vertical</strong>
+              <div class="mono">Passes &amp; Protocolos MM-XXXX</div>
+              <p class="desc">Chancela vertical oficial.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="eyebrow">Cromática Editorial &amp; Clínica (WCAG AA/AAA)</p>
+        <h2>Paleta Semântica Diurna &amp; Nocturna</h2>
+        <div class="grid">
+          <div class="card">
+            <div class="swatch sw-baobab">Verde Embondeiro</div>
+            <div class="meta">
+              <strong>Primary Authority</strong>
+              <div class="mono">#143A2F · Contraste &gt; 11:1</div>
+              <p class="desc">Títulos, faixas clínicas e estúdio de ecografia.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="swatch sw-cerulean">Azul Cerúleo</div>
+            <div class="meta">
+              <strong>13 Folhas Oficiais</strong>
+              <div class="mono">#0B8AD9 / Texto #0969A8</div>
+              <p class="desc">Frescura diagnóstica, lente acústica 3D e wordmark.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="swatch sw-amber">Âmbar Vital</div>
+            <div class="meta">
+              <strong>Acolhimento &amp; Energia</strong>
+              <div class="mono">#EE9E23 / #F5B44B</div>
+              <p class="desc">Mãos acolhedoras, selos 10.000 Kz e elixir 3D.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="swatch sw-terracotta">Terracota Luanda</div>
+            <div class="meta">
+              <strong>Acção Clínica Primária</strong>
+              <div class="mono">#A9431E · Contraste 6.2:1</div>
+              <p class="desc">CTAs de marcação, WhatsApp e alertas úteis.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="swatch sw-linen">Linho Quente</div>
+            <div class="meta">
+              <strong>Superfície Diurna</strong>
+              <div class="mono">#F7F4EE / #FFFDF9</div>
+              <p class="desc">Conforto visual sem frieza hospitalar estéril.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="swatch sw-obsidian">Verde Obsidiana</div>
+            <div class="meta">
+              <strong>Modo Escuro Nativo</strong>
+              <div class="mono">#0D1B17 / #152822</div>
+              <p class="desc">Leitura nocturna serena com contraste calibrado.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <span>Clínica Muana Milunga · Ex-Combatentes &amp; Viana, Luanda (+244 937 980 762)</span>
+      <span>engineered by <a href="https://www.organicmidia.art/" target="_blank" rel="noopener noreferrer">Organic</a></span>
+    </footer>
+  </body>
+</html>
