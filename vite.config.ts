@@ -1,4 +1,4 @@
-﻿import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 // @ts-expect-error Shared ESM Node engine

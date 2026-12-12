@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Header, type ClinicStatusTelemetry, type ThemeMode } from './components/Header';
+import { Header, type ClinicStatusTelemetry } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { ManifestoSection } from './components/ManifestoSection';
 import { UltrasoundStudioSection } from './components/UltrasoundStudioSection';
 import { SpecialtiesSection } from './components/SpecialtiesSection';
 import { DoctorAndUnitsSection } from './components/DoctorAndUnitsSection';
@@ -42,30 +41,12 @@ function computeClientStatusFallback(): ClinicStatusTelemetry {
 }
 
 export const App: React.FC = () => {
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    const saved = window.localStorage.getItem('mm-color-scheme');
-    if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
-  const [reducedMotion, setReducedMotion] = useState<boolean>(
-    () => window.localStorage.getItem('mm-motion') === 'reduced'
-  );
   const [status, setStatus] = useState<ClinicStatusTelemetry>(() => computeClientStatusFallback());
   const [bookingDraft, setBookingDraft] = useState<BookingDraft>({
     consulta: 'Apenas Ecografia',
     ecografia: 'Ecografia pélvica',
     unidade: 'Unidade Ex-Combatentes',
   });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    window.localStorage.setItem('mm-color-scheme', theme);
-  }, [theme]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-motion', reducedMotion ? 'reduced' : 'full');
-    window.localStorage.setItem('mm-motion', reducedMotion ? 'reduced' : 'full');
-  }, [reducedMotion]);
 
   useEffect(() => {
     let active = true;
@@ -87,32 +68,38 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Soft reveal on scroll (disabled when motion is reduced)
   useEffect(() => {
-    if (reducedMotion || typeof IntersectionObserver === 'undefined') return;
-    const els = document.querySelectorAll<HTMLElement>(
-      '.mm-section .mm-wrap > header, .mm-section-head, .mm-spec-layout, .mm-eco-layout, .mm-doctor-grid, .mm-units-grid, .mm-booking-grid, .mm-process-list, .mm-faq-list'
-    );
-    els.forEach((el) => el.classList.add('mm-reveal'));
+    if (typeof IntersectionObserver === 'undefined') {
+      document.querySelectorAll('.mm-reveal').forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+    const els = document.querySelectorAll<HTMLElement>('.mm-reveal');
     const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-in');
-            io.unobserve(e.target);
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            io.unobserve(entry.target);
           }
-        }),
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [reducedMotion]);
+  }, []);
 
   const scrollToBooking = useCallback(() => {
-    document
-      .getElementById('agendar')
-      ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [reducedMotion]);
+    document.getElementById('agendar')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  const handleStartBooking = useCallback(
+    (selection: BookingDraft) => {
+      setBookingDraft(selection);
+      scrollToBooking();
+    },
+    [scrollToBooking]
+  );
 
   const handleBookEco = useCallback(
     (examName: string) => {
@@ -160,27 +147,14 @@ export const App: React.FC = () => {
         Saltar para o conteúdo principal
       </a>
 
-      <Header
-        status={status}
-        theme={theme}
-        reducedMotion={reducedMotion}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        onToggleMotion={() => setReducedMotion((m) => !m)}
-      />
+      <Header onQuickBook={scrollToBooking} />
 
       <main id="conteudo">
-        <HeroSection status={status} />
-        <ManifestoSection />
+        <HeroSection status={status} onStartBooking={handleStartBooking} />
         <UltrasoundStudioSection onBookEco={handleBookEco} />
         <SpecialtiesSection onApplyClinicalPath={handleApplyClinicalPath} />
         <DoctorAndUnitsSection status={status} onSelectUnit={handleSelectUnit} />
-        <BookingAndFooterSection
-          draft={bookingDraft}
-          reducedMotion={reducedMotion}
-          onDraftChange={setBookingDraft}
-          onToggleMotion={() => setReducedMotion((m) => !m)}
-          onReplayIntro={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        />
+        <BookingAndFooterSection draft={bookingDraft} onDraftChange={setBookingDraft} />
       </main>
     </div>
   );

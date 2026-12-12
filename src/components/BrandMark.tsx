@@ -7,14 +7,14 @@ interface BrandMarkProps {
 }
 
 /**
- * Official vector emblem: 13 cerulean botanical leaves + vital amber figure and cradling hands.
+ * Official vector emblem: 13 botanical leaves + vital amber figure and cradling hands.
  */
-export const MuanaMilungaMark: React.FC<BrandMarkProps> = React.memo(
-  ({ size = 44, variant = 'color', className }) => {
+export const BrandMark: React.FC<BrandMarkProps> = React.memo(
+  ({ size = 32, variant = 'color', className }) => {
     const leafFill =
-      variant === 'light' ? '#38A9EC' : variant === 'dark' ? '#143A2F' : 'var(--mm-leaves)';
+      variant === 'light' ? '#7AD1F6' : variant === 'dark' ? '#143A2F' : '#56B4E9';
     const careFill =
-      variant === 'light' ? '#F5B44B' : variant === 'dark' ? '#A9431E' : 'var(--mm-care)';
+      variant === 'light' ? '#F5C469' : variant === 'dark' ? '#B85A34' : '#E0AD5C';
 
     return (
       <svg
@@ -53,40 +53,4 @@ export const MuanaMilungaMark: React.FC<BrandMarkProps> = React.memo(
   }
 );
 
-/** Decorative topographic contour lines — the clinic's quiet signature background. */
-export const TopoLines: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    className={className}
-    viewBox="0 0 800 600"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1"
-    aria-hidden="true"
-    preserveAspectRatio="xMidYMid slice"
-  >
-    {Array.from({ length: 14 }).map((_, i) => (
-      <path
-        key={i}
-        d={`M-20 ${70 + i * 38} C ${140 + i * 6} ${10 + i * 34}, ${280 - i * 4} ${150 + i * 30}, ${420} ${90 + i * 36} S ${660 + i * 5} ${20 + i * 38}, 840 ${100 + i * 34}`}
-      />
-    ))}
-  </svg>
-);
-
-/** Concentric acoustic arcs — echoes the ultrasound beam without any 3D. */
-export const EchoArcs: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 240 140" fill="none" aria-hidden="true">
-    {[24, 48, 72, 96, 120].map((r, i) => (
-      <path
-        key={r}
-        className="mm-echo-arc"
-        style={{ animationDelay: `${i * 0.28}s` }}
-        d={`M ${120 - r} 130 A ${r} ${r} 0 0 1 ${120 + r} 130`}
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    ))}
-    <circle cx="120" cy="130" r="5" fill="currentColor" />
-  </svg>
-);
+export const MuanaMilungaMark = BrandMark;

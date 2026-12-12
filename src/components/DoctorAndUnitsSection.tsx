@@ -1,297 +1,229 @@
 import React, { useState } from 'react';
-import {
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  ExternalLink,
-  HeartHandshake,
-  MapPin,
-  Phone,
-  Stethoscope,
-} from 'lucide-react';
+import { ArrowRight, Clock, MapPin, ShieldCheck } from 'lucide-react';
 import { DR_DELCIO_PHOTOS } from '../data/clinicalCatalog';
 import type { ClinicStatusTelemetry } from './Header';
 
 interface DoctorAndUnitsSectionProps {
   status: ClinicStatusTelemetry;
-  onSelectUnit: (unitName: 'Unidade Ex-Combatentes' | 'Unidade Viana') => void;
+  onSelectUnit: (unit: 'Unidade Ex-Combatentes' | 'Unidade Viana') => void;
 }
 
 export const DoctorAndUnitsSection: React.FC<DoctorAndUnitsSectionProps> = ({
   status,
   onSelectUnit,
 }) => {
-  const [photoIdx, setPhotoIdx] = useState<number>(1);
+  const [photoIdx, setPhotoIdx] = useState<number>(0);
   const currentPhoto = DR_DELCIO_PHOTOS[photoIdx] || DR_DELCIO_PHOTOS[0];
 
   return (
     <>
-      {/* 03 · O PROFISSIONAL: DR. DÉLCIO LOURENÇO (5 REAL OFFICIAL PHOTOS) */}
-      <section id="equipa" className="mm-section mm-section--tinted">
+      <section id="dr-delcio" className="mm-section mm-section-ivory">
         <div className="mm-wrap">
-          <div className="mm-doctor-grid">
-            <div className="mm-doctor-gallery">
-              <figure className="mm-doctor-stage">
-                <div className="mm-doctor-frame">
+          <div className="mm-doctor-grid mm-reveal">
+            <div className="mm-doctor-stage">
+              <div className="mm-doctor-portrait">
+                <picture>
+                  <source srcSet={currentPhoto.webp} type="image/webp" />
                   <img
-                    key={currentPhoto.webp}
-                    src={currentPhoto.webp}
+                    src={currentPhoto.jpg}
                     alt={currentPhoto.alt}
+                    width={960}
+                    height={1152}
                     loading="lazy"
-                    width={900}
-                    height={1351}
-                    className="mm-doctor-img"
                   />
-                  <span className="mm-real-photo-pill">
-                    <CheckCircle2 size={13} /> Fotografia real · Registo {currentPhoto.num}/05
-                  </span>
-                </div>
-                <figcaption className="mm-doctor-caption">
-                  <span className="mm-mono mm-doctor-ctx">{currentPhoto.contextTag}</span>
+                </picture>
+                <div className="mm-doctor-caption">
                   <strong>{currentPhoto.title}</strong>
-                  <p>{currentPhoto.description}</p>
-                </figcaption>
-              </figure>
+                  <span>{currentPhoto.contextTag}</span>
+                </div>
+              </div>
 
-              <div
-                className="mm-doctor-thumbs"
-                role="group"
-                aria-label="5 fotografias reais oficiais do Dr. Délcio Lourenço"
-              >
-                {DR_DELCIO_PHOTOS.map((p) => (
+              <div className="mm-doctor-thumbs" role="tablist" aria-label="Fotografias oficiais do Dr. Délcio Lourenço">
+                {DR_DELCIO_PHOTOS.map((photo) => (
                   <button
-                    key={p.idx}
+                    key={photo.idx}
                     type="button"
-                    className={`mm-thumb-btn ${photoIdx === p.idx ? 'is-active' : ''}`}
-                    aria-pressed={photoIdx === p.idx}
-                    aria-label={`Ver registo ${p.num}: ${p.title}`}
-                    onClick={() => setPhotoIdx(p.idx)}
+                    role="tab"
+                    aria-selected={photoIdx === photo.idx}
+                    aria-label={photo.title}
+                    className={`mm-doctor-thumb ${photoIdx === photo.idx ? 'is-active' : ''}`}
+                    onClick={() => setPhotoIdx(photo.idx)}
                   >
-                    <img src={p.thumb} alt={p.alt} loading="lazy" />
-                    <span className="mm-mono mm-thumb-num">{p.num}</span>
+                    <picture>
+                      <source srcSet={photo.thumb} type="image/webp" />
+                      <img src={photo.jpg} alt={photo.alt} width={160} height={160} loading="lazy" />
+                    </picture>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="mm-doctor-bio">
-              <span className="mm-eyebrow">Profissional em Destaque · Rosto Oficial</span>
-              <h2 className="mm-h2 mm-doctor-name">Dr. Délcio Lourenço</h2>
-              <p className="mm-doctor-role">
-                Naturopata · Conhecido publicamente como «Naturopata do Povo»
-              </p>
-
-              <p className="mm-body-copy">
-                Referência central da{' '}
-                <strong>Clínica Muana Milunga — Consultório de Medicina Natural</strong>, o Dr.
-                Délcio Lourenço constrói em Luanda uma prática clínica assente na escuta paciente, na
-                linguagem acessível e no acompanhamento próximo em saúde masculina, feminina,
-                digestiva, vascular e metabólica.
-              </p>
-
-              <p className="mm-body-copy">
-                Na galeria interactiva ao lado encontra os{' '}
-                <strong>5 registos fotográficos reais oficiais</strong> do Dr. Délcio Lourenço —
-                único profissional apresentado nesta secção, mantendo total rigor editorial sem
-                rostos fictícios nem membros inventados.
-              </p>
-
-              <p className="mm-rigor-note">
-                Nota de rigor institucional: títulos académicos detalhados ou números de cédula
-                apenas são publicados mediante validação documental directa pela administração.
-              </p>
-
-              <div className="mm-pillars-grid">
-                <div className="mm-pillar-card">
-                  <strong>Proximidade</strong>
-                  <span>Escuta sem pressa e diálogo claro com cada família em Luanda.</span>
-                </div>
-                <div className="mm-pillar-card">
-                  <strong>Clareza</strong>
-                  <span>Ecografias com valor explícito de 10.000 Kz e confirmação prévia.</span>
-                </div>
-                <div className="mm-pillar-card">
-                  <strong>Prevenção</strong>
-                  <span>Acções educativas contínuas em saúde íntima, metabólica e emocional.</span>
-                </div>
+            <div className="mm-doctor-story">
+              <div>
+                <span className="mm-eyebrow">Direcção Clínica</span>
+                <h2 className="mm-h2">
+                  Dr. Délcio Lourenço, o <em>Naturopata do Povo</em>.
+                </h2>
               </div>
 
-              <div className="mm-hero-actions">
-                <a href="#agendar" className="mm-btn mm-btn--primary">
-                  <span>Agendar acompanhamento</span>
-                  <ArrowRight size={16} />
-                </a>
-                <a href="tel:+244937980762" className="mm-btn mm-btn--outline">
-                  <Phone size={15} />
-                  <span className="mm-mono">+244 937 980 762</span>
-                </a>
+              <p className="mm-lead">
+                Conhecido pela proximidade com os pacientes em Luanda, o Dr. Délcio Lourenço conduz
+                consultas presenciais sem pressa, unindo fitoterapia aplicada, escuta humana e
+                acompanhamento preventivo acessível.
+              </p>
+
+              <blockquote className="mm-doctor-quote">
+                “Antes de prescrever qualquer cuidado natural, é preciso escutar a pessoa por
+                inteiro e dar-lhe clareza sobre o que o corpo está a pedir.”
+              </blockquote>
+
+              <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: 15 }}>
+                O acompanhamento naturopático da Clínica Muana Milunga é ético, transparente e
+                complementar, sem promessas milagrosas e nunca substituindo atendimentos de
+                emergência hospitalar.
+              </p>
+
+              <div className="mm-campaigns" aria-label="Campanhas sazonais de sensibilização">
+                <span className="mm-campaign-pill">Setembro Amarelo · Escuta & Bem-Estar</span>
+                <span className="mm-campaign-pill">Outubro Rosa · Saúde Feminina</span>
+                <span className="mm-campaign-pill">Novembro Azul · Saúde Masculina</span>
+              </div>
+
+              <div style={{ paddingTop: 6 }}>
+                <button
+                  type="button"
+                  className="mm-btn mm-btn-primary"
+                  onClick={() => onSelectUnit('Unidade Ex-Combatentes')}
+                >
+                  <span>Agendar consulta com o Dr. Délcio</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 04 · UNIDADES CONFIRMADAS EM LUANDA & CAMPANHAS SAZONAIS */}
-      <section id="unidades" className="mm-section">
+      <section id="unidades" className="mm-section mm-section-warm">
         <div className="mm-wrap">
-          <div className="mm-section-head mm-split-head">
+          <div className="mm-units-head mm-reveal">
             <div>
-              <span className="mm-eyebrow">Localizações &amp; Horários Confirmados</span>
-              <h2 className="mm-h2">Duas unidades em Luanda ao seu dispor.</h2>
+              <span className="mm-eyebrow">Onde estamos em Luanda</span>
+              <h2 className="mm-h2">
+                Duas unidades confirmadas para o seu <em>conforto</em>.
+              </h2>
             </div>
-            <p className="mm-lead">
-              Publicamos exclusivamente as unidades e horários validados no canal oficial da
-              clínica. Verifique o estado em tempo real abaixo antes da sua deslocação.
-            </p>
+            <div className="mm-wat-clock">
+              Hora local de Luanda: {status.luandaTime} WAT
+            </div>
           </div>
 
-          <div className="mm-units-grid">
-            {/* UNIDADE EX-COMBATENTES */}
-            <article className="mm-unit-card mm-unit-card--primary">
-              <div className="mm-unit-top">
-                <div className="mm-unit-badges">
-                  <span className="mm-unit-tag mm-unit-tag--eco">
-                    Consultas + Ecografias (10.000 Kz)
-                  </span>
-                  <span className="mm-unit-live mm-mono">
+          <div className="mm-units-grid mm-reveal">
+            <article className="mm-unit-card is-flagship">
+              <div>
+                <div className="mm-unit-top">
+                  <span className="mm-status-pill">
                     <span
-                      className={`mm-status-dot ${status.exCombatentes.isOpen ? 'is-open' : ''}`}
+                      className={`mm-live-dot ${status.exCombatentes.isOpen ? '' : 'is-closed'}`}
+                      aria-hidden="true"
                     />
-                    {status.exCombatentes.isOpen ? 'Aberta agora' : 'Encerrada agora'}
+                    {status.exCombatentes.isOpen ? 'Aberta agora' : 'Consulte horário'}
+                  </span>
+                  <span style={{ fontSize: 12.5, color: 'var(--accent-gold-bright)', fontWeight: 600 }}>
+                    Consultas + Ecografias
                   </span>
                 </div>
 
-                <h3>Unidade Ex-Combatentes</h3>
+                <h3 className="mm-unit-name">Unidade Ex-Combatentes</h3>
+                <p className="mm-unit-desc">
+                  Sede principal em Luanda equipada para consultas de medicina natural e todos os 10
+                  exames de ecografia a 10.000 Kz.
+                </p>
 
-                <ul className="mm-unit-facts">
-                  <li>
-                    <Clock size={17} />
-                    <div>
-                      <strong>Horário confirmado</strong>
-                      <span className="mm-mono">Segunda-feira a sábado · 08h00 às 18h00</span>
-                    </div>
-                  </li>
-                  <li>
-                    <Stethoscope size={17} />
-                    <div>
-                      <strong>Exclusividade de ecografia</strong>
-                      <span>
-                        Única unidade confirmada para realização dos 10 exames de ecografia a
-                        10.000 Kz.
-                      </span>
-                    </div>
-                  </li>
-                  <li>
-                    <MapPin size={17} />
-                    <div>
-                      <strong>Referência Google Maps</strong>
-                      <span>
-                        <code className="mm-mono">57J2+GRW, Luanda, Angola</code> (Clínica Muana
-                        Milunga Naturo · indicações exactas enviadas na confirmação).
-                      </span>
-                    </div>
-                  </li>
-                </ul>
+                <div className="mm-unit-facts">
+                  <div className="mm-unit-fact">
+                    <Clock size={16} color="#E0AD5C" aria-hidden="true" />
+                    <span>Segunda a Sábado: 08h00 às 18h00</span>
+                  </div>
+                  <div className="mm-unit-fact">
+                    <MapPin size={16} color="#E0AD5C" aria-hidden="true" />
+                    <span>Plus Code: 57J2+GRW, Luanda, Angola</span>
+                  </div>
+                  <div className="mm-unit-fact">
+                    <ShieldCheck size={16} color="#E0AD5C" aria-hidden="true" />
+                    <span>Exclusiva para realização de ecografias (10.000 Kz)</span>
+                  </div>
+                </div>
               </div>
 
               <div className="mm-unit-actions">
                 <button
                   type="button"
-                  className="mm-btn mm-btn--accent"
+                  className="mm-btn mm-btn-primary"
                   onClick={() => onSelectUnit('Unidade Ex-Combatentes')}
                 >
-                  <span>Agendar em Ex-Combatentes</span>
-                  <ArrowRight size={15} />
+                  <span>Marcar em Ex-Combatentes</span>
+                  <ArrowRight size={16} aria-hidden="true" />
                 </button>
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=57J2%2BGRW%2C+Luanda%2C+Angola"
+                  href="https://www.google.com/maps/search/?api=1&query=57J2%2BGRW+Luanda+Angola"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="mm-btn mm-btn--outline"
+                  rel="noreferrer"
+                  className="mm-btn mm-btn-ghost-light"
                 >
-                  <span>Google Maps</span>
-                  <ExternalLink size={14} />
+                  Abrir no mapa
                 </a>
               </div>
             </article>
 
-            {/* UNIDADE VIANA */}
             <article className="mm-unit-card">
-              <div className="mm-unit-top">
-                <div className="mm-unit-badges">
-                  <span className="mm-unit-tag">Consultas &amp; Acompanhamento</span>
-                  <span className="mm-unit-live mm-mono">
-                    <span className={`mm-status-dot ${status.viana.isOpen ? 'is-open' : ''}`} />
-                    {status.viana.isOpen ? 'Aberta agora' : 'Encerrada agora'}
+              <div>
+                <div className="mm-unit-top">
+                  <span className="mm-status-pill">
+                    <span
+                      className={`mm-live-dot ${status.viana.isOpen ? '' : 'is-closed'}`}
+                      aria-hidden="true"
+                    />
+                    {status.viana.isOpen ? 'Aberta agora' : 'Consulte horário'}
+                  </span>
+                  <span style={{ fontSize: 12.5, color: 'var(--ink-secondary)', fontWeight: 600 }}>
+                    Apenas Consultas
                   </span>
                 </div>
 
-                <h3>Unidade Viana</h3>
+                <h3 className="mm-unit-name">Unidade Viana</h3>
+                <p className="mm-unit-desc">
+                  Posto de atendimento focado em consultas presenciais de medicina natural e
+                  acompanhamento contínuo na zona de Viana.
+                </p>
 
-                <ul className="mm-unit-facts">
-                  <li>
-                    <Clock size={17} />
-                    <div>
-                      <strong>Horário confirmado</strong>
-                      <span className="mm-mono">
-                        Segunda a sexta · 08h00 às 16h00 | Sábado · 08h00 às 12h00
-                      </span>
-                    </div>
-                  </li>
-                  <li>
-                    <HeartHandshake size={17} />
-                    <div>
-                      <strong>Atendimento disponível</strong>
-                      <span>
-                        Consultas de medicina natural e naturopatia. Para realizar ecografia,
-                        seleccione a Unidade Ex-Combatentes.
-                      </span>
-                    </div>
-                  </li>
-                  <li>
-                    <MapPin size={17} />
-                    <div>
-                      <strong>Localização em Viana</strong>
-                      <span>
-                        Viana, Luanda · ponto de referência exacto confirmado pela equipa na
-                        marcação por telefone ou WhatsApp.
-                      </span>
-                    </div>
-                  </li>
-                </ul>
+                <div className="mm-unit-facts">
+                  <div className="mm-unit-fact">
+                    <Clock size={16} color="#B85A34" aria-hidden="true" />
+                    <span>Segunda a Sexta: 08h00 às 16h00 · Sábado: 08h00 às 12h00</span>
+                  </div>
+                  <div className="mm-unit-fact">
+                    <MapPin size={16} color="#B85A34" aria-hidden="true" />
+                    <span>Viana, Luanda · Confirmação de referência no WhatsApp</span>
+                  </div>
+                  <div className="mm-unit-fact">
+                    <ShieldCheck size={16} color="#B85A34" aria-hidden="true" />
+                    <span>Não realiza ecografias (exames encaminhados a Ex-Combatentes)</span>
+                  </div>
+                </div>
               </div>
 
               <div className="mm-unit-actions">
                 <button
                   type="button"
-                  className="mm-btn mm-btn--primary"
+                  className="mm-btn mm-btn-forest"
                   onClick={() => onSelectUnit('Unidade Viana')}
                 >
-                  <span>Agendar em Viana</span>
-                  <ArrowRight size={15} />
+                  <span>Marcar consulta em Viana</span>
+                  <ArrowRight size={16} aria-hidden="true" />
                 </button>
-                <a href="tel:+244937980762" className="mm-btn mm-btn--outline">
-                  <Phone size={14} />
-                  <span>Confirmar morada</span>
-                </a>
               </div>
             </article>
-          </div>
-
-          {/* Seasonal Awareness Strip */}
-          <div className="mm-campaigns-bar" aria-label="Campanhas sazonais de prevenção">
-            <div>
-              <strong>Acções sazonais de sensibilização comunitária em Luanda</strong>
-              <span>
-                A Clínica Muana Milunga promove iniciativas educativas ao longo do ano; confirme
-                campanhas vigentes directamente com a recepção.
-              </span>
-            </div>
-            <div className="mm-campaign-chips">
-              <span className="mm-camp-chip mm-camp-chip--yellow">Setembro Amarelo</span>
-              <span className="mm-camp-chip mm-camp-chip--pink">Outubro Rosa</span>
-              <span className="mm-camp-chip mm-camp-chip--blue">Novembro Azul</span>
-            </div>
           </div>
         </div>
       </section>

@@ -1,170 +1,143 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Clock, HelpCircle, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, Clock, Info, MapPin } from 'lucide-react';
 import { ECOGRAFIAS_LIST, type EcoCategory } from '../data/clinicalCatalog';
-import { EchoArcs } from './BrandMark';
 
 interface UltrasoundStudioSectionProps {
   onBookEco: (examName: string) => void;
 }
 
-const FILTER_TABS: Array<{ id: EcoCategory; label: string }> = [
-  { id: 'all', label: 'Todas' },
-  { id: 'feminina', label: 'Saúde feminina' },
-  { id: 'masculina', label: 'Saúde masculina' },
-  { id: 'geral', label: 'Geral' },
+const CATEGORY_TABS: { id: EcoCategory; label: string }[] = [
+  { id: 'all', label: 'Todas (10)' },
+  { id: 'feminina', label: 'Saúde Feminina' },
+  { id: 'masculina', label: 'Saúde Masculina' },
+  { id: 'geral', label: 'Geral & Abdominal' },
 ];
 
 export const UltrasoundStudioSection: React.FC<UltrasoundStudioSectionProps> = ({ onBookEco }) => {
-  const [filter, setFilter] = useState<EcoCategory>('all');
-  const [selectedId, setSelectedId] = useState(ECOGRAFIAS_LIST[0].id);
-  const [dopplerOpen, setDopplerOpen] = useState(false);
+  const [category, setCategory] = useState<EcoCategory>('all');
+  const [selectedId, setSelectedId] = useState<string>(ECOGRAFIAS_LIST[0].id);
 
-  const visible = useMemo(
-    () => (filter === 'all' ? ECOGRAFIAS_LIST : ECOGRAFIAS_LIST.filter((e) => e.category === filter)),
-    [filter]
-  );
-  const selected = ECOGRAFIAS_LIST.find((e) => e.id === selectedId) ?? ECOGRAFIAS_LIST[0];
-  const selectedIndex = ECOGRAFIAS_LIST.findIndex((e) => e.id === selected.id) + 1;
+  const visibleExams = useMemo(() => {
+    if (category === 'all') return ECOGRAFIAS_LIST;
+    return ECOGRAFIAS_LIST.filter((e) => e.category === category);
+  }, [category]);
+
+  const activeExam = useMemo(() => {
+    return (
+      visibleExams.find((e) => e.id === selectedId) ||
+      ECOGRAFIAS_LIST.find((e) => e.id === selectedId) ||
+      ECOGRAFIAS_LIST[0]
+    );
+  }, [visibleExams, selectedId]);
+
+  const handleCategoryChange = (next: EcoCategory) => {
+    setCategory(next);
+    const list = next === 'all' ? ECOGRAFIAS_LIST : ECOGRAFIAS_LIST.filter((e) => e.category === next);
+    if (list.length > 0 && !list.some((e) => e.id === selectedId)) {
+      setSelectedId(list[0].id);
+    }
+  };
 
   return (
-    <section id="ecografias" className="mm-section mm-eco">
+    <section id="ecografias" className="mm-section mm-section-forest">
       <div className="mm-wrap">
-        <header className="mm-eco-head">
+        <div className="mm-eco-head mm-reveal">
           <div>
-            <span className="mm-eyebrow mm-eyebrow--light">
-              Diagnóstico por imagem · só na Unidade Ex-Combatentes
-            </span>
+            <span className="mm-eyebrow">Diagnóstico por imagem</span>
             <h2 className="mm-h2">
-              Dez ecografias.
-              <br />
-              Um preço claro: <em className="mm-mono">10.000 Kz</em>.
+              Dez ecografias essenciais, com <em>clareza</em> e preço único.
             </h2>
+            <p className="mm-lead">
+              Realizadas exclusivamente na Unidade Ex-Combatentes de segunda a sábado, das 08h00 às
+              18h00. Escolha o exame para ver o preparo exacto antes de marcar.
+            </p>
           </div>
-          <p className="mm-lead mm-lead--light">
-            Escolha o exame e veja logo o preparo — jejum, bexiga cheia ou exame directo — antes de
-            sair de casa.
-          </p>
-        </header>
 
-        <div className="mm-eco-layout">
-          <div className="mm-eco-index">
-            <div className="mm-filter-bar" role="tablist" aria-label="Filtrar ecografias">
-              {FILTER_TABS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === t.id}
-                  className={`mm-filter-pill ${filter === t.id ? 'is-active' : ''}`}
-                  onClick={() => setFilter(t.id)}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+          <div className="mm-eco-price-callout" aria-label="Preço único de 10.000 Kz por exame">
+            <span className="mm-eco-price-value">10.000 Kz</span>
+            <span className="mm-eco-price-unit">por exame · Ex-Combatentes</span>
+          </div>
+        </div>
 
-            <ul className="mm-eco-rows">
-              {visible.map((e) => {
-                const idx = ECOGRAFIAS_LIST.findIndex((x) => x.id === e.id) + 1;
-                const active = e.id === selected.id;
-                return (
-                  <li key={e.id}>
-                    <button
-                      type="button"
-                      className={`mm-eco-row ${active ? 'is-active' : ''}`}
-                      aria-pressed={active}
-                      onClick={() => setSelectedId(e.id)}
-                    >
-                      <span className="mm-eco-row-n mm-mono">{String(idx).padStart(2, '0')}</span>
-                      <span className="mm-eco-row-main">
-                        <strong>{e.name}</strong>
-                        <small>{e.shortDesc}</small>
-                      </span>
-                      <span className="mm-eco-row-prep mm-mono">{e.prepTag}</span>
-                      <ArrowRight size={16} className="mm-eco-row-arrow" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <button type="button" className="mm-link-subtle" onClick={() => setDopplerOpen(true)}>
-              <HelpCircle size={14} />
-              <span>Procura Doppler ou tiroide?</span>
+        <div className="mm-filter-bar" role="tablist" aria-label="Filtrar ecografias por área">
+          {CATEGORY_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={category === tab.id}
+              className={`mm-filter-pill ${category === tab.id ? 'is-active' : ''}`}
+              onClick={() => handleCategoryChange(tab.id)}
+            >
+              {tab.label}
             </button>
+          ))}
+        </div>
+
+        <div className="mm-eco-grid mm-reveal">
+          <div className="mm-eco-list" role="listbox" aria-label="Lista de ecografias disponíveis">
+            {visibleExams.map((exam) => {
+              const isSelected = activeExam.id === exam.id;
+              return (
+                <button
+                  key={exam.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  className={`mm-eco-item ${isSelected ? 'is-selected' : ''}`}
+                  onClick={() => setSelectedId(exam.id)}
+                >
+                  <span className="mm-eco-item-name">{exam.name}</span>
+                  <span className="mm-eco-item-desc">{exam.shortDesc}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <aside className="mm-eco-dossier" aria-live="polite">
-            <EchoArcs className="mm-eco-arcs" />
-            <span className="mm-eco-dossier-n mm-mono">
-              {String(selectedIndex).padStart(2, '0')} / 10
-            </span>
-            <span className="mm-eco-zone mm-mono">{selected.zone}</span>
-            <h3>{selected.name}</h3>
-            <p className="mm-eco-dossier-sub">{selected.shortDesc}</p>
+          <aside className="mm-eco-detail" aria-live="polite">
+            <span className="mm-eco-detail-zone">{activeExam.zone}</span>
+            <h3 className="mm-eco-detail-title">{activeExam.name}</h3>
+            <p className="mm-eco-detail-summary">{activeExam.shortDesc}.</p>
 
-            <div className="mm-prep-box">
-              <strong>Preparo · {selected.prepTag}</strong>
-              <p>{selected.prepInstruction}</p>
+            <div className="mm-eco-specs">
+              <div className="mm-eco-spec-box">
+                <span className="mm-eco-spec-label">Tarifa oficial</span>
+                <span className="mm-eco-spec-val">{activeExam.priceFormatted}</span>
+              </div>
+              <div className="mm-eco-spec-box">
+                <span className="mm-eco-spec-label">Duração estimada</span>
+                <span className="mm-eco-spec-val">
+                  <Clock size={13} style={{ display: 'inline', marginRight: 6 }} aria-hidden="true" />
+                  ~{activeExam.durationMin} min
+                </span>
+              </div>
             </div>
 
-            <ul className="mm-eco-meta mm-mono">
-              <li>
-                <Clock size={13} /> ~{selected.durationMin} min
-              </li>
-              <li>
-                <ShieldCheck size={13} /> Confirmação por WhatsApp
-              </li>
-            </ul>
-
-            <div className="mm-eco-price">
-              <span className="mm-mono">{selected.priceFormatted}</span>
-              <button
-                type="button"
-                className="mm-btn mm-btn--accent"
-                onClick={() => onBookEco(selected.name)}
-              >
-                <span>Agendar este exame</span>
-                <ArrowRight size={16} />
-              </button>
+            <div className="mm-eco-prep">
+              <div className="mm-eco-prep-title">
+                <Info size={15} aria-hidden="true" />
+                <span>Preparo recomendado: {activeExam.prepTag}</span>
+              </div>
+              <p>{activeExam.prepInstruction}</p>
             </div>
+
+            <button
+              type="button"
+              className="mm-btn mm-btn-primary"
+              onClick={() => onBookEco(activeExam.name)}
+            >
+              <span>Agendar {activeExam.name.toLowerCase()}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+
+            <p className="mm-eco-footnote">
+              <MapPin size={13} style={{ display: 'inline', marginRight: 5 }} aria-hidden="true" />
+              Exclusivo na Unidade Ex-Combatentes. Para Doppler ou tiroide, confirme disponibilidade
+              directamente pelo +244 937 980 762.
+            </p>
           </aside>
         </div>
       </div>
-
-      {dopplerOpen && (
-        <div
-          className="mm-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="doppler-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDopplerOpen(false);
-          }}
-        >
-          <div className="mm-modal-card">
-            <div className="mm-modal-head">
-              <h3 id="doppler-title">Doppler e tiroide</h3>
-              <button
-                type="button"
-                className="mm-icon-btn"
-                onClick={() => setDopplerOpen(false)}
-                aria-label="Fechar"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <p>
-              Estes exames não integram os 10 a <strong className="mm-mono">10.000 Kz</strong>.
-              Confirme a disponibilidade com a recepção:{' '}
-              <a href="tel:+244937980762" className="mm-mono mm-inline-accent">
-                +244 937 980 762
-              </a>
-              .
-            </p>
-          </div>
-        </div>
-      )}
     </section>
   );
 };

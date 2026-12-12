@@ -1,7 +1,7 @@
 {
   "name": "clinica-muana-milunga",
   "private": true,
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Clínica Muana Milunga — Consultório de Medicina Natural e Ecografias em Luanda (Dr. Délcio Lourenço · Ex-Combatentes & Viana) | Node.js + React",
   "type": "module",
   "engines": {

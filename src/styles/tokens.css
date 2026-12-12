@@ -1,115 +1,58 @@
 /* ==========================================================================
-   Clínica Muana Milunga (v2.0) — Design Tokens (Light & Dark Parity)
-   Synced 1:1 with DESIGN.md · Engineered by Organic (organicmidia.art)
+   Clínica Muana Milunga — v4.0 Design Tokens ("Casa Botânica de Cuidado")
+   Paleta única e definitiva (sem modo claro/escuro).
    ========================================================================== */
 
 :root {
-  color-scheme: light dark;
+  /* Superfícies & Atmosfera */
+  --bg-canvas: #f6f1e9;
+  --bg-surface: #ffffff;
+  --bg-warm: #ede5d8;
+  --bg-warm-deep: #e2d7c5;
+  --bg-forest: #0f261d;
+  --bg-forest-2: #17362a;
+  --bg-forest-3: #1f4435;
 
-  /* Official Brand Logo Primitives */
-  --color-brand-cerulean: #0b8ad9;
-  --color-cerulean-deep: #0969a8;
-  --color-brand-cerulean-bright: #38a9ec;
-  --color-brand-amber: #ee9e23;
-  --color-brand-amber-bright: #f5b44b;
+  /* Tipografia & Tinta */
+  --ink-primary: #14231c;
+  --ink-secondary: #4a5b52;
+  --ink-muted: #74837b;
+  --ink-on-forest: #f6f1e9;
+  --ink-on-forest-soft: rgba(246, 241, 233, 0.78);
+  --ink-on-forest-muted: rgba(246, 241, 233, 0.56);
 
-  --mm-leaves: var(--color-brand-cerulean);
-  --mm-care: var(--color-brand-amber);
+  /* Acentos de Desejo & Natureza */
+  --accent-clay: #b85a34;
+  --accent-clay-hover: #9c4826;
+  --accent-clay-soft: rgba(184, 90, 52, 0.11);
+  --accent-gold: #c89242;
+  --accent-gold-bright: #e0ad5c;
+  --accent-leaf: #236b4e;
+  --accent-leaf-soft: rgba(35, 107, 78, 0.12);
 
-  /* Editorial Clinical Palette — Light Default (Linho Quente & Verde Embondeiro) */
-  --surface: #f7f4ee;
-  --surface-container: #fffdf9;
-  --surface-tinted: #efeae0;
-  --on-surface: #143a2f;
-  --on-surface-muted: #44534d;
-  --outline: #d5cfc3;
-  --outline-strong: #a8a295;
+  /* Bordas & Sombras */
+  --line-subtle: rgba(20, 35, 28, 0.1);
+  --line-strong: rgba(20, 35, 28, 0.2);
+  --line-on-forest: rgba(246, 241, 233, 0.14);
+  --line-on-forest-strong: rgba(246, 241, 233, 0.28);
 
-  --brand-primary: #143a2f;
-  --on-brand-primary: #fffdf9;
-  --brand-secondary: #2b6251;
-  --brand-cerulean-text: #0969a8;
-  --accent: #a9431e;
-  --accent-hover: #8f3616;
-  --on-accent: #fffdf9;
-  --error: #a82920;
-  --error-bg: #fdf1f0;
+  --shadow-soft: 0 12px 34px -14px rgba(15, 38, 29, 0.12);
+  --shadow-card: 0 22px 54px -22px rgba(15, 38, 29, 0.16);
+  --shadow-dock: 0 28px 68px -18px rgba(7, 20, 15, 0.42);
+  --shadow-cta: 0 12px 28px -10px rgba(184, 90, 52, 0.48);
 
-  /* Deep Institutional Sanctuary Band (Hero, Ecografias & Footer) */
-  --band-bg: #112f26;
-  --band-bg-deep: #0b1f19;
-  --band-surface: #183d32;
-  --band-surface-raised: #204d3f;
-  --band-fg: #f7f4ee;
-  --band-muted: #c2d4cc;
-  --band-outline: rgba(247, 244, 238, 0.16);
-  --band-accent: #e0865e;
-  --band-amber: #f5b44b;
+  /* Famílias Tipográficas */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Typography */
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* Raios & Ritmo */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
 
-  --text-hero: clamp(2.35rem, 1.45rem + 3.6vw, 3.95rem);
-  --text-h2: clamp(1.85rem, 1.3rem + 2.1vw, 2.85rem);
-  --text-h3: clamp(1.22rem, 1.08rem + 0.55vw, 1.52rem);
-  --text-lead: clamp(1.02rem, 0.96rem + 0.25vw, 1.16rem);
-  --text-base: 1rem;
-  --text-sm: 0.885rem;
-  --text-xs: 0.76rem;
-
-  /* Rhythm & Signature Asymmetric Botanical Leaf Shapes */
-  --max-w: 1280px;
-  --gutter: clamp(1.15rem, 3.5vw, 2.75rem);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-pill: 9999px;
-  --shape-leaf-sm: 16px 4px 16px 4px;
-  --shape-leaf: 26px 6px 26px 6px;
-  --shape-leaf-lg: 38px 8px 38px 8px;
-
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
-  --dur-fast: 160ms;
-  --dur-med: 320ms;
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --mm-leaves: var(--color-brand-cerulean-bright);
-  --mm-care: var(--color-brand-amber-bright);
-
-  --surface: #0d1b17;
-  --surface-container: #152822;
-  --surface-tinted: #10211c;
-  --on-surface: #f2efe7;
-  --on-surface-muted: #b5c5bd;
-  --outline: #264036;
-  --outline-strong: #3b5e51;
-
-  --brand-primary: #e4efe9;
-  --on-brand-primary: #0d1b17;
-  --brand-cerulean-text: #58b9f2;
-  --accent: #e0865e;
-  --accent-hover: #ea9a76;
-  --on-accent: #0d1b17;
-  --error: #f08074;
-  --error-bg: #2e1513;
-
-  --band-bg: #0a1613;
-  --band-bg-deep: #07100e;
-  --band-surface: #12241f;
-  --band-surface-raised: #19312a;
-  --band-outline: rgba(242, 239, 231, 0.14);
-}
-
-:root[data-motion='reduced'] *,
-:root[data-motion='reduced'] *::before,
-:root[data-motion='reduced'] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --container: 1220px;
 }

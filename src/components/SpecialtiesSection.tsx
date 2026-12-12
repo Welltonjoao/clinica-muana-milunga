@@ -1,189 +1,207 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, Check, ShieldAlert } from 'lucide-react';
-import { SPECIALTIES_LIST, type SpecialtySpec } from '../data/clinicalCatalog';
-
-interface TriageResult {
-  consultation: string;
-  ecografia: string;
-  ecografiaPriceFormatted: string | null;
-  prepGuide: string;
-  recommendedUnit: string;
-}
+import React, { useState } from 'react';
+import { ArrowRight, ChevronDown, Sparkles } from 'lucide-react';
+import { SPECIALTIES_LIST, type SpecialtyId } from '../data/clinicalCatalog';
 
 interface SpecialtiesSectionProps {
-  onApplyClinicalPath: (payload: { consulta: string; ecografia: string; unidade: string }) => void;
+  onApplyClinicalPath: (payload: {
+    consulta: string;
+    ecografia: string;
+    unidade: string;
+  }) => void;
 }
 
-const FALLBACK: Record<string, TriageResult> = {
-  masculina: {
-    consultation: 'Consulta + Ecografia',
-    ecografia: 'Ecografia prostática',
-    ecografiaPriceFormatted: '10.000 Kz',
-    prepGuide: 'Beber 3 a 4 copos de água 45 a 60 minutos antes (bexiga cheia).',
-    recommendedUnit: 'Unidade Ex-Combatentes',
-  },
-  feminina: {
-    consultation: 'Consulta + Ecografia',
-    ecografia: 'Ecografia pélvica',
-    ecografiaPriceFormatted: '10.000 Kz',
-    prepGuide: 'Ingerir 4 a 5 copos de água cerca de 1 hora antes (bexiga cheia).',
-    recommendedUnit: 'Unidade Ex-Combatentes',
-  },
-  digestiva: {
-    consultation: 'Consulta + Ecografia',
-    ecografia: 'Ecografia abdominal',
-    ecografiaPriceFormatted: '10.000 Kz',
-    prepGuide: 'Jejum recomendado de 6 a 8 horas antes do exame.',
-    recommendedUnit: 'Unidade Ex-Combatentes',
-  },
-  vascular: {
-    consultation: 'Problemas Vasculares',
-    ecografia: 'Nenhuma',
-    ecografiaPriceFormatted: null,
-    prepGuide: 'Leve registos recentes de tensão arterial ou análises, se os tiver.',
-    recommendedUnit: 'Unidade Ex-Combatentes',
-  },
-};
+interface TriageResponse {
+  consulta: string;
+  ecografia: string;
+  unidade: string;
+  orientacao: string;
+  preparo?: string;
+}
+
+const QUICK_TRIAGE_OPTIONS = [
+  { key: 'masculina', label: 'Próstata ou saúde masculina' },
+  { key: 'feminina', label: 'Ciclo, miomas ou saúde feminina' },
+  { key: 'digestiva', label: 'Gastrite ou desconforto intestinal' },
+  { key: 'vascular', label: 'Tensão arterial ou circulação' },
+] as const;
 
 export const SpecialtiesSection: React.FC<SpecialtiesSectionProps> = ({ onApplyClinicalPath }) => {
-  const [active, setActive] = useState<SpecialtySpec>(SPECIALTIES_LIST[0]);
-  const [includeEco, setIncludeEco] = useState(true);
-  const [triage, setTriage] = useState<TriageResult>(FALLBACK.masculina);
+  const [openId, setOpenId] = useState<SpecialtyId>('urologia');
+  const [triageKey, setTriageKey] = useState<string>('');
+  const [triageLoading, setTriageLoading] = useState(false);
+  const [triageResult, setTriageResult] = useState<TriageResponse | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/triage', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ focus: active.triageKey, includeEco }),
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('fallback'))))
-      .then((d) => {
-        if (!cancelled && d?.ok) setTriage(d);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        const base = FALLBACK[active.triageKey] ?? FALLBACK.feminina;
-        setTriage(
-          includeEco
-            ? base
-            : { ...base, consultation: active.bookingValue, ecografia: 'Nenhuma', ecografiaPriceFormatted: null }
-        );
+  const runTriage = async (key: (typeof QUICK_TRIAGE_OPTIONS)[number]['key']) => {
+    setTriageKey(key);
+    setTriageLoading(true);
+    try {
+      const res = await fetch('/api/triage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sintoma: key }),
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [active, includeEco]);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.ok) {
+          setTriageResult({
+            consulta: data.consulta,
+            ecografia: data.ecografia,
+            unidade: data.unidade,
+            orientacao: data.orientacao,
+            preparo: data.preparo,
+          });
+          setTriageLoading(false);
+          return;
+        }
+      }
+    } catch {
+      // fallback abaixo
+    }
 
-  const idx = SPECIALTIES_LIST.findIndex((s) => s.id === active.id) + 1;
+    const fallback = SPECIALTIES_LIST.find((s) => s.triageKey === key) || SPECIALTIES_LIST[0];
+    setTriageResult({
+      consulta: fallback.bookingValue,
+      ecografia: fallback.pairedEcoName,
+      unidade: 'Unidade Ex-Combatentes',
+      orientacao: `Recomendamos iniciar com ${fallback.bookingValue} e, se desejar diagnóstico complementar no mesmo dia, associar ${fallback.pairedEcoName} (10.000 Kz) na Unidade Ex-Combatentes.`,
+    });
+    setTriageLoading(false);
+  };
 
   return (
-    <section id="especialidades" className="mm-section mm-spec">
+    <section id="especialidades" className="mm-section">
       <div className="mm-wrap">
-        <header className="mm-spec-head">
-          <span className="mm-eyebrow">Medicina natural &amp; naturopatia</span>
-          <h2 className="mm-h2">
-            Cinco áreas, <em>uma só escuta</em>.
-          </h2>
-        </header>
-
-        <div className="mm-spec-layout">
-          <nav className="mm-spec-index" aria-label="Áreas de acompanhamento">
-            {SPECIALTIES_LIST.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                className={`mm-spec-tab ${active.id === s.id ? 'is-active' : ''}`}
-                aria-pressed={active.id === s.id}
-                onClick={() => setActive(s)}
-              >
-                <span className="mm-mono">{String(i + 1).padStart(2, '0')}</span>
-                <strong>{s.title}</strong>
-                <ArrowRight size={16} />
-              </button>
-            ))}
-          </nav>
-
-          <article className="mm-spec-panel">
-            <div className="mm-spec-media" aria-hidden="true">
-              <img src="/assets/editorial/ervas-linho.jpg" alt="" loading="lazy" />
-              <span className="mm-spec-media-n mm-mono">
-                {String(idx).padStart(2, '0')}
-              </span>
+        <div className="mm-spec-grid">
+          <div className="mm-spec-visual mm-reveal">
+            <div className="mm-botanical-frame">
+              <img
+                src="/assets/editorial/ervas-linho.jpg"
+                alt="Plantas medicinais angolanas, moringa, erva-príncipe e infusão natural sobre linho"
+                width={864}
+                height={1152}
+                loading="lazy"
+              />
             </div>
 
-            <div className="mm-spec-body">
-              <span className="mm-mono mm-spec-code">{active.code}</span>
-              <h3>{active.title}</h3>
-              <p>{active.summary}</p>
+            <div className="mm-triage-card">
+              <h3 className="mm-triage-title">Não sabe por onde começar?</h3>
+              <p className="mm-triage-sub">
+                Escolha o que mais se aproxima do que sente e sugerimos a consulta e a ecografia
+                adequadas.
+              </p>
 
-              <ul className="mm-cond-tags">
-                {active.conditions.map((c) => (
-                  <li key={c}>{c}</li>
+              <div className="mm-triage-chips">
+                {QUICK_TRIAGE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    className={`mm-triage-chip ${triageKey === opt.key ? 'is-active' : ''}`}
+                    onClick={() => runTriage(opt.key)}
+                  >
+                    {opt.label}
+                  </button>
                 ))}
-              </ul>
-
-              <div className="mm-triage-box">
-                <div className="mm-segmented" role="group" aria-label="Incluir ecografia">
-                  <button
-                    type="button"
-                    className={includeEco ? 'is-active' : ''}
-                    onClick={() => setIncludeEco(true)}
-                  >
-                    Com {active.pairedEcoName.replace('Ecografia ', 'eco. ')}
-                  </button>
-                  <button
-                    type="button"
-                    className={!includeEco ? 'is-active' : ''}
-                    onClick={() => setIncludeEco(false)}
-                  >
-                    Só consulta
-                  </button>
-                </div>
-
-                <ul className="mm-triage-rec">
-                  <li>
-                    <Check size={15} />
-                    <span>
-                      <strong>{triage.consultation}</strong>
-                      {triage.ecografia !== 'Nenhuma'
-                        ? ` · ${triage.ecografia} (${triage.ecografiaPriceFormatted})`
-                        : ''}
-                    </span>
-                  </li>
-                  <li>
-                    <Check size={15} />
-                    <span>{triage.prepGuide}</span>
-                  </li>
-                </ul>
-
-                <button
-                  type="button"
-                  className="mm-btn mm-btn--primary mm-btn--full"
-                  onClick={() =>
-                    onApplyClinicalPath({
-                      consulta: triage.consultation,
-                      ecografia: triage.ecografia,
-                      unidade: triage.recommendedUnit,
-                    })
-                  }
-                >
-                  <span>Pré-preencher a marcação</span>
-                  <ArrowRight size={16} />
-                </button>
               </div>
-            </div>
-          </article>
-        </div>
 
-        <aside className="mm-ethics-banner">
-          <ShieldAlert size={18} />
-          <p>
-            <strong>Responsabilidade clínica.</strong> As áreas listadas seguem a comunicação oficial
-            da clínica. Nenhum atendimento naturopático substitui urgência hospitalar nem promete
-            resultados idênticos em todos os organismos.
-          </p>
-        </aside>
+              {triageLoading && (
+                <div className="mm-triage-result">
+                  <p>A preparar a orientação clínica recomendada...</p>
+                </div>
+              )}
+
+              {!triageLoading && triageResult && (
+                <div className="mm-triage-result" aria-live="polite">
+                  <strong>
+                    <Sparkles size={14} style={{ display: 'inline', marginRight: 6 }} aria-hidden="true" />
+                    {triageResult.consulta} + {triageResult.ecografia}
+                  </strong>
+                  <p>{triageResult.orientacao}</p>
+                  {triageResult.preparo && <p>Preparo: {triageResult.preparo}</p>}
+                  <div>
+                    <button
+                      type="button"
+                      className="mm-btn mm-btn-primary mm-btn-sm"
+                      onClick={() =>
+                        onApplyClinicalPath({
+                          consulta: triageResult.consulta,
+                          ecografia: triageResult.ecografia,
+                          unidade: triageResult.unidade,
+                        })
+                      }
+                    >
+                      <span>Preencher marcação com esta sugestão</span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mm-reveal">
+            <span className="mm-eyebrow">Medicina Natural</span>
+            <h2 className="mm-h2">
+              Cinco áreas de acompanhamento <em>individualizado</em>.
+            </h2>
+            <p className="mm-lead">
+              Cada organismo tem uma história própria. O Dr. Délcio Lourenço escuta os seus
+              sintomas com calma e define um plano natural respeitando a sua rotina e exames.
+            </p>
+
+            <div className="mm-spec-list">
+              {SPECIALTIES_LIST.map((spec) => {
+                const isOpen = openId === spec.id;
+                return (
+                  <div key={spec.id} className={`mm-spec-row ${isOpen ? 'is-open' : ''}`}>
+                    <button
+                      type="button"
+                      className="mm-spec-trigger"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenId(spec.id)}
+                    >
+                      <span className="mm-spec-trigger-title">{spec.title}</span>
+                      <span className="mm-spec-chevron" aria-hidden="true">
+                        <ChevronDown size={18} />
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div className="mm-spec-body">
+                        <p>{spec.summary}</p>
+                        <div className="mm-condition-tags">
+                          {spec.conditions.map((cond) => (
+                            <span key={cond} className="mm-condition-tag">
+                              {cond}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="mm-spec-actions">
+                          <button
+                            type="button"
+                            className="mm-btn mm-btn-forest mm-btn-sm"
+                            onClick={() =>
+                              onApplyClinicalPath({
+                                consulta: spec.bookingValue,
+                                ecografia: spec.pairedEcoName,
+                                unidade: 'Unidade Ex-Combatentes',
+                              })
+                            }
+                          >
+                            <span>Marcar {spec.bookingValue.toLowerCase()}</span>
+                            <ArrowRight size={15} aria-hidden="true" />
+                          </button>
+                          <span className="mm-spec-eco-hint">
+                            Exame complementar frequente: {spec.pairedEcoName}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

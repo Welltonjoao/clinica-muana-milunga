@@ -1,17 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  AlertTriangle,
+  AlertCircle,
   ArrowRight,
-  Calendar,
-  Check,
-  Copy,
+  CheckCircle2,
+  ChevronDown,
   MessageCircle,
   Phone,
-  ShieldCheck,
-  X,
 } from 'lucide-react';
-import { ECOGRAFIAS_LIST, FAQ_ITEMS } from '../data/clinicalCatalog';
-import { MuanaMilungaMark } from './BrandMark';
+import { ECOGRAFIAS_LIST, FAQ_ITEMS, SPECIALTIES_LIST } from '../data/clinicalCatalog';
+import { BrandMark } from './BrandMark';
 
 export interface BookingDraft {
   consulta: string;
@@ -19,106 +16,47 @@ export interface BookingDraft {
   unidade: 'Unidade Ex-Combatentes' | 'Unidade Viana';
 }
 
-interface AppointmentPassData {
-  protocolCode: string;
-  unitAutoAdjusted: boolean;
-  unidade: string;
-  wantsEco: boolean;
-  ecografiaPriceFormatted: string | null;
-  prepInstruction: string;
-  summaryRows: Array<[string, string]>;
-  plainText: string;
+interface BookingAndFooterSectionProps {
+  draft: BookingDraft;
+  onDraftChange: React.Dispatch<React.SetStateAction<BookingDraft>>;
+}
+
+interface ProtocolConfirmation {
+  protocolo: string;
+  unidadeFinal: string;
+  aviso?: string;
   whatsappUrl: string;
 }
 
-interface BookingAndFooterSectionProps {
-  draft: BookingDraft;
-  reducedMotion: boolean;
-  onDraftChange: (next: BookingDraft) => void;
-  onToggleMotion: () => void;
-  onReplayIntro: () => void;
-}
-
-const CONSULTATION_OPTIONS = [
-  { value: 'Apenas Ecografia', label: 'Apenas Ecografia (10.000 Kz · Ex-Combatentes)' },
-  { value: 'Consulta + Ecografia', label: 'Consulta + Ecografia (Ex-Combatentes)' },
-  { value: 'Consulta de Urologia', label: 'Consulta de Urologia e Saúde Masculina' },
-  { value: 'Consulta de Ginecologia', label: 'Consulta de Ginecologia e Saúde Feminina' },
-  { value: 'Problemas Intestinais', label: 'Problemas Intestinais e Digestivos' },
-  { value: 'Problemas Vasculares', label: 'Problemas Vasculares e Tensão' },
-  { value: 'Outros Problemas', label: 'Outros Problemas (Diabetes / Mobilidade)' },
-];
-
 export const BookingAndFooterSection: React.FC<BookingAndFooterSectionProps> = ({
   draft,
-  reducedMotion,
   onDraftChange,
-  onToggleMotion,
-  onReplayIntro,
 }) => {
-  const todayIso = useMemo(() => new Date().toISOString().split('T')[0], []);
   const [nome, setNome] = useState('');
-  const [idade, setIdade] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [data, setData] = useState(todayIso);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [telefone, setTelefone] = useState('');
+  const [periodo, setPeriodo] = useState('Manhã (08h00 – 12h00)');
+  const [notas, setNotas] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [pass, setPass] = useState<AppointmentPassData | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState<ProtocolConfirmation | null>(null);
+  const [openFaq, setOpenFaq] = useState<number>(0);
 
-  const selectedEcoObj = useMemo(
-    () => ECOGRAFIAS_LIST.find((e) => e.name === draft.ecografia) || null,
-    [draft.ecografia]
-  );
-
-  const wantsEco = draft.ecografia !== 'Nenhuma' || draft.consulta.includes('Ecografia');
-  const hasVianaConflict = wantsEco && draft.unidade === 'Unidade Viana';
-
-  const handleFixConflict = () => {
-    onDraftChange({ ...draft, unidade: 'Unidade Ex-Combatentes' });
-  };
+  const hasEco = draft.ecografia !== 'Nenhuma';
+  const vianaConflict = draft.unidade === 'Unidade Viana' && hasEco;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError(null);
-
-    const cleanName = nome.trim();
-    const ageNum = Number(idade);
-    const digits = whatsapp.replace(/\D/g, '');
-
-    if (cleanName.length < 3) {
-      setFormError('Por favor indique o seu nome completo (mínimo 3 caracteres).');
-      return;
-    }
-    if (!Number.isFinite(ageNum) || ageNum < 1 || ageNum > 120) {
-      setFormError('Indique uma idade válida entre 1 e 120 anos.');
-      return;
-    }
-    if (digits.length < 9) {
-      setFormError('Indique um número de telefone ou WhatsApp válido com pelo menos 9 dígitos.');
-      return;
-    }
-    if (!data) {
-      setFormError('Seleccione a data pretendida para o atendimento.');
-      return;
-    }
-    if (hasVianaConflict) {
-      setFormError(
-        'As ecografias realizam-se exclusivamente na Unidade Ex-Combatentes. Clique em «Mudar para Unidade Ex-Combatentes» abaixo.'
-      );
-      return;
-    }
-
+    if (!nome.trim() || !telefone.trim()) return;
     setSubmitting(true);
+
+    const effectiveUnit = hasEco ? 'Unidade Ex-Combatentes' : draft.unidade;
     const payload = {
-      nome: cleanName,
-      idade: ageNum,
-      whatsapp: whatsapp.trim(),
+      nome: nome.trim(),
+      telefone: telefone.trim(),
       consulta: draft.consulta,
       ecografia: draft.ecografia,
-      data,
-      unidade: draft.unidade,
+      unidade: effectiveUnit,
+      periodo,
+      notas: notas.trim(),
     };
 
     try {
@@ -128,490 +66,370 @@ export const BookingAndFooterSection: React.FC<BookingAndFooterSectionProps> = (
         body: JSON.stringify(payload),
       });
       if (res.ok) {
-        const json = await res.json();
-        if (json?.ok) {
-          setPass(json);
+        const data = await res.json();
+        if (data?.ok) {
+          setConfirmation({
+            protocolo: data.protocolo,
+            unidadeFinal: data.unidade || effectiveUnit,
+            aviso: data.aviso,
+            whatsappUrl: data.whatsappUrl,
+          });
           setSubmitting(false);
           return;
         }
       }
-      throw new Error('local fallback');
     } catch {
-      const code = `MM-${Math.floor(1000 + Math.random() * 8999)}`;
-      const ecoLine =
-        draft.ecografia === 'Nenhuma' ? 'Não solicitada' : `${draft.ecografia} (10.000 Kz)`;
-      const rows: Array<[string, string]> = [
-        ['Protocolo', code],
-        ['Paciente', `${cleanName} (${ageNum} anos)`],
-        ['Contacto WhatsApp', whatsapp.trim()],
-        ['Atendimento', draft.consulta],
-        ['Ecografia', ecoLine],
-        ['Data pretendida', data],
-        ['Unidade', draft.unidade],
-      ];
-      const prepInstruction =
-        selectedEcoObj?.prepInstruction ||
-        'A recepção confirmará o horário disponível e o ponto de referência exacto da unidade.';
-      const plainText = [
-        `Olá Clínica Muana Milunga! Gostaria de confirmar o pedido *${code}*:`,
-        ...rows.slice(1).map(([k, v]) => `• ${k}: ${v}`),
-        selectedEcoObj ? `• Nota de preparo: ${selectedEcoObj.prepInstruction}` : '',
-        '',
-        'Aguardo confirmação da disponibilidade pela equipa.',
-      ]
-        .filter(Boolean)
-        .join('\n');
-
-      setPass({
-        protocolCode: code,
-        unitAutoAdjusted: false,
-        unidade: draft.unidade,
-        wantsEco,
-        ecografiaPriceFormatted: wantsEco ? '10.000 Kz' : null,
-        prepInstruction,
-        summaryRows: rows,
-        plainText,
-        whatsappUrl: `https://wa.me/244937980762?text=${encodeURIComponent(plainText)}`,
-      });
-      setSubmitting(false);
+      // fallback determinístico
     }
-  };
 
-  const handleCopy = async () => {
-    if (!pass) return;
-    try {
-      await navigator.clipboard.writeText(pass.plainText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
+    const code = `MM-${Math.floor(1000 + Math.random() * 9000)}`;
+    const text = [
+      `Olá Clínica Muana Milunga! Gostaria de confirmar a minha marcação (${code}).`,
+      `Nome: ${payload.nome}`,
+      `Telefone: ${payload.telefone}`,
+      `Atendimento: ${payload.consulta}`,
+      hasEco ? `Ecografia: ${payload.ecografia} (10.000 Kz)` : null,
+      `Unidade: ${effectiveUnit}`,
+      `Período preferido: ${payload.periodo}`,
+      payload.notas ? `Observações: ${payload.notas}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    setConfirmation({
+      protocolo: code,
+      unidadeFinal: effectiveUnit,
+      aviso: vianaConflict
+        ? 'Ajustámos automaticamente para a Unidade Ex-Combatentes, onde as ecografias são realizadas.'
+        : undefined,
+      whatsappUrl: `https://wa.me/244937980762?text=${encodeURIComponent(text)}`,
+    });
+    setSubmitting(false);
   };
 
   return (
     <>
-      {/* 05 · AGENDAMENTO INTELIGENTE & PROTOCOLO MM-XXXX */}
-      <section id="agendar" className="mm-section mm-section--tinted">
-        <div className="mm-wrap mm-booking-grid">
-          <div className="mm-booking-side">
-            <span className="mm-eyebrow">Marcação Directa · Sem Burocracia</span>
-            <h2 className="mm-h2">Emita o seu pedido de agendamento em menos de 1 minuto.</h2>
-            <p className="mm-body-copy">
-              Sem pagamentos antecipados online: preencha os seus dados para gerar o protocolo
-              estruturado <code className="mm-mono">MM-XXXX</code> com lembrete de preparo e envie
-              directamente para o WhatsApp oficial da Clínica Muana Milunga.
-            </p>
+      <section id="agendar" className="mm-section">
+        <div className="mm-wrap">
+          <div className="mm-booking-grid">
+            <div className="mm-form-card mm-reveal">
+              <span className="mm-eyebrow">Marcação directa</span>
+              <h2 className="mm-h2">
+                Reserve a sua vaga em menos de <em>um minuto</em>.
+              </h2>
+              <p className="mm-lead">
+                Geramos o seu protocolo MM-XXXX e abrimos o WhatsApp oficial com tudo preenchido
+                para confirmação humana imediata.
+              </p>
 
-            <div className="mm-contact-card mm-contact-card--primary">
-              <span className="mm-mono mm-contact-lbl">WHATSAPP &amp; LINHA PRINCIPAL</span>
-              <a href="tel:+244937980762" className="mm-contact-phone mm-mono">
-                +244 937 980 762
-              </a>
-              <a
-                href="https://wa.me/244937980762?text=Ol%C3%A1%20Cl%C3%ADnica%20Muana%20Milunga!%20Gostaria%20de%20informar-me%20sobre%20marca%C3%A7%C3%A3o%20de%20consulta%20ou%20ecografia."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mm-btn mm-btn--accent"
-              >
-                <MessageCircle size={16} />
-                <span>Conversar no WhatsApp</span>
-              </a>
-            </div>
-
-            <div className="mm-contact-card">
-              <span className="mm-mono mm-contact-lbl">LINHA TELEFÓNICA SECUNDÁRIA</span>
-              <a href="tel:+244942402781" className="mm-contact-phone mm-mono">
-                +244 942 402 781
-              </a>
-              <p>Esclarecimento de horários, unidades e confirmação do valor da consulta vigente.</p>
-            </div>
-          </div>
-
-          <div className="mm-booking-panel">
-            {pass ? (
-              <div className="mm-pass-card" role="status">
-                <div className="mm-pass-head">
-                  <div className="mm-pass-brand">
-                    <MuanaMilungaMark size={44} variant="color" />
-                    <div>
-                      <span className="mm-mono mm-pass-code">PROTOCOLO {pass.protocolCode}</span>
-                      <h3>Pedido pronto para confirmação</h3>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="mm-link-subtle"
-                    onClick={() => setPass(null)}
-                  >
-                    Editar dados
-                  </button>
-                </div>
-
-                <dl className="mm-pass-dl">
-                  {pass.summaryRows.map(([k, v]) => (
-                    <div key={k} className="mm-pass-row">
-                      <dt>{k}</dt>
-                      <dd className={k === 'Protocolo' || k === 'Data pretendida' ? 'mm-mono' : ''}>
-                        {v}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <div className="mm-pass-prep">
-                  <strong>Orientação de preparação:</strong>
-                  <p>{pass.prepInstruction}</p>
-                </div>
-
-                <div className="mm-pass-actions">
-                  <a
-                    href={pass.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mm-btn mm-btn--accent mm-btn--full"
-                  >
-                    <MessageCircle size={17} />
-                    <span>Enviar Protocolo pelo WhatsApp (+244 937 980 762)</span>
-                  </a>
-                  <button
-                    type="button"
-                    className="mm-btn mm-btn--outline mm-btn--full"
-                    onClick={handleCopy}
-                  >
-                    {copied ? <Check size={15} /> : <Copy size={15} />}
-                    <span>{copied ? 'Resumo copiado para a área de transferência' : 'Copiar resumo em texto'}</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form className="mm-form" onSubmit={handleSubmit} noValidate>
-                <div className="mm-form-head">
-                  <h3>Dados do pedido de marcação</h3>
-                  <span>Os dados ficam apenas no seu dispositivo até ao envio voluntário no WhatsApp.</span>
-                </div>
-
-                {formError && (
-                  <div className="mm-alert mm-alert--error" role="alert">
-                    <AlertTriangle size={16} />
-                    <span>{formError}</span>
-                  </div>
-                )}
-
-                <div className="mm-form-row">
+              <form onSubmit={handleSubmit}>
+                <div className="mm-form-grid">
                   <div className="mm-field">
-                    <label htmlFor="mm-nome">Nome completo *</label>
+                    <label htmlFor="mm-nome">Nome completo</label>
                     <input
                       id="mm-nome"
                       type="text"
                       required
-                      minLength={3}
-                      placeholder="Ex.: João Manuel António"
+                      placeholder="Ex.: Ana Paula Manuel"
                       value={nome}
                       onChange={(e) => setNome(e.target.value)}
                     />
                   </div>
-                  <div className="mm-field">
-                    <label htmlFor="mm-idade">Idade (anos) *</label>
-                    <input
-                      id="mm-idade"
-                      type="number"
-                      required
-                      min={1}
-                      max={120}
-                      inputMode="numeric"
-                      placeholder="Ex.: 34"
-                      value={idade}
-                      onChange={(e) => setIdade(e.target.value)}
-                    />
-                  </div>
-                </div>
 
-                <div className="mm-form-row">
                   <div className="mm-field">
-                    <label htmlFor="mm-wa">Telefone / WhatsApp *</label>
+                    <label htmlFor="mm-tel">Telemóvel / WhatsApp</label>
                     <input
-                      id="mm-wa"
+                      id="mm-tel"
                       type="tel"
                       required
-                      placeholder="+244 937 000 000"
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
+                      placeholder="+244 9XX XXX XXX"
+                      value={telefone}
+                      onChange={(e) => setTelefone(e.target.value)}
                     />
                   </div>
-                  <div className="mm-field">
-                    <label htmlFor="mm-data">Data pretendida (Seg–Sáb) *</label>
-                    <input
-                      id="mm-data"
-                      type="date"
-                      required
-                      min={todayIso}
-                      value={data}
-                      onChange={(e) => setData(e.target.value)}
-                    />
-                  </div>
-                </div>
 
-                <div className="mm-form-row">
                   <div className="mm-field">
-                    <label htmlFor="mm-consulta">Tipo de atendimento *</label>
+                    <label htmlFor="mm-consulta">Tipo de consulta</label>
                     <select
                       id="mm-consulta"
                       value={draft.consulta}
-                      onChange={(e) => onDraftChange({ ...draft, consulta: e.target.value })}
+                      onChange={(e) =>
+                        onDraftChange((prev) => ({ ...prev, consulta: e.target.value }))
+                      }
                     >
-                      {CONSULTATION_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
+                      <option value="Apenas Ecografia">Apenas Ecografia (10.000 Kz)</option>
+                      {SPECIALTIES_LIST.map((s) => (
+                        <option key={s.id} value={s.bookingValue}>
+                          {s.bookingValue}
                         </option>
                       ))}
                     </select>
                   </div>
 
                   <div className="mm-field">
-                    <label htmlFor="mm-eco">Exame de ecografia (10.000 Kz)</label>
+                    <label htmlFor="mm-eco">Ecografia (10.000 Kz)</label>
                     <select
                       id="mm-eco"
                       value={draft.ecografia}
                       onChange={(e) => {
                         const val = e.target.value;
-                        onDraftChange({
-                          ...draft,
+                        onDraftChange((prev) => ({
+                          ...prev,
                           ecografia: val,
-                          consulta:
-                            val !== 'Nenhuma' && draft.consulta === 'Consulta de Medicina Natural'
-                              ? 'Apenas Ecografia'
-                              : draft.consulta,
-                        });
+                          unidade: val !== 'Nenhuma' ? 'Unidade Ex-Combatentes' : prev.unidade,
+                        }));
                       }}
                     >
-                      <option value="Nenhuma">Não pretendo ecografia</option>
-                      {ECOGRAFIAS_LIST.map((eco) => (
-                        <option key={eco.id} value={eco.name}>
-                          {eco.name} (10.000 Kz)
+                      <option value="Nenhuma">Nenhuma ecografia</option>
+                      {ECOGRAFIAS_LIST.map((e) => (
+                        <option key={e.id} value={e.name}>
+                          {e.name} — 10.000 Kz
                         </option>
                       ))}
                     </select>
                   </div>
+
+                  <div className="mm-field">
+                    <label htmlFor="mm-unidade">Unidade preferida</label>
+                    <select
+                      id="mm-unidade"
+                      value={draft.unidade}
+                      onChange={(e) =>
+                        onDraftChange((prev) => ({
+                          ...prev,
+                          unidade: e.target.value as 'Unidade Ex-Combatentes' | 'Unidade Viana',
+                        }))
+                      }
+                    >
+                      <option value="Unidade Ex-Combatentes">
+                        Unidade Ex-Combatentes (Consultas + Ecografias)
+                      </option>
+                      <option value="Unidade Viana">Unidade Viana (Apenas Consultas)</option>
+                    </select>
+                  </div>
+
+                  <div className="mm-field">
+                    <label htmlFor="mm-periodo">Período preferido</label>
+                    <select
+                      id="mm-periodo"
+                      value={periodo}
+                      onChange={(e) => setPeriodo(e.target.value)}
+                    >
+                      <option value="Manhã (08h00 – 12h00)">Manhã (08h00 – 12h00)</option>
+                      <option value="Tarde (12h00 – 16h00)">Tarde (12h00 – 16h00)</option>
+                      <option value="Fim de tarde (16h00 – 18h00 · Ex-Combatentes)">
+                        Fim de tarde (16h00 – 18h00 · Ex-Combatentes)
+                      </option>
+                    </select>
+                  </div>
+
+                  <div className="mm-field is-full">
+                    <label htmlFor="mm-notas">Observações opcionais</label>
+                    <textarea
+                      id="mm-notas"
+                      rows={3}
+                      placeholder="Indique sintomas breves ou preferência de dia..."
+                      value={notas}
+                      onChange={(e) => setNotas(e.target.value)}
+                    />
+                  </div>
                 </div>
 
-                <div className="mm-field">
-                  <label htmlFor="mm-unidade">Consultório / Unidade *</label>
-                  <select
-                    id="mm-unidade"
-                    value={draft.unidade}
-                    onChange={(e) =>
-                      onDraftChange({
-                        ...draft,
-                        unidade: e.target.value as BookingDraft['unidade'],
-                      })
-                    }
-                  >
-                    <option value="Unidade Ex-Combatentes">
-                      Unidade Ex-Combatentes (Seg–Sáb 08h–18h · Consultas + Ecografias)
-                    </option>
-                    <option value="Unidade Viana">
-                      Unidade Viana (Seg–Sex 08h–16h, Sáb 08h–12h · Apenas Consultas)
-                    </option>
-                  </select>
-                </div>
-
-                {selectedEcoObj && !hasVianaConflict && (
-                  <div className="mm-prep-inline">
-                    <ShieldCheck size={15} />
+                {vianaConflict && (
+                  <div className="mm-guard-alert" role="alert">
+                    <AlertCircle size={18} color="#B85A34" style={{ flexShrink: 0, marginTop: 2 }} />
                     <span>
-                      <strong>{selectedEcoObj.name} (10.000 Kz):</strong> {selectedEcoObj.prepTag} —{' '}
-                      {selectedEcoObj.prepInstruction}
+                      As ecografias realizam-se exclusivamente na{' '}
+                      <strong>Unidade Ex-Combatentes</strong>. Ao confirmar, ajustaremos a unidade
+                      automaticamente para si.
                     </span>
                   </div>
                 )}
 
-                {hasVianaConflict && (
-                  <div className="mm-alert mm-alert--conflict" role="alert">
-                    <div>
-                      <strong>Atenção à unidade seleccionada:</strong> Os 10 exames de ecografia são
-                      realizados exclusivamente na <strong>Unidade Ex-Combatentes</strong>.
-                    </div>
-                    <button
-                      type="button"
-                      className="mm-btn mm-btn--primary"
-                      onClick={handleFixConflict}
-                    >
-                      Mudar para Unidade Ex-Combatentes
-                    </button>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  className="mm-btn mm-btn--accent mm-btn--lg mm-btn--full"
-                  disabled={submitting}
-                >
-                  <Calendar size={17} />
-                  <span>
-                    {submitting ? 'A gerar protocolo...' : 'Gerar Protocolo e Rever Pedido'}
-                  </span>
-                  <ArrowRight size={16} />
-                </button>
+                <div style={{ marginTop: 22 }}>
+                  <button
+                    type="submit"
+                    className="mm-btn mm-btn-primary"
+                    style={{ width: '100%', padding: '15px 24px' }}
+                    disabled={submitting}
+                  >
+                    <span>
+                      {submitting ? 'A gerar protocolo...' : 'Gerar protocolo e confirmar no WhatsApp'}
+                    </span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </button>
+                </div>
               </form>
-            )}
+
+              {confirmation && (
+                <div className="mm-protocol-box" role="status" aria-live="polite">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5 }}>
+                    <CheckCircle2 size={17} color="#82E3B1" />
+                    <span>Pré-marcação pronta · {confirmation.unidadeFinal}</span>
+                  </div>
+                  <div className="mm-protocol-code">{confirmation.protocolo}</div>
+                  {confirmation.aviso && (
+                    <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-on-forest-soft)' }}>
+                      {confirmation.aviso}
+                    </p>
+                  )}
+                  <a
+                    href={confirmation.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mm-btn mm-btn-primary"
+                  >
+                    <MessageCircle size={17} aria-hidden="true" />
+                    <span>Enviar agora para o WhatsApp (+244 937 980 762)</span>
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <div className="mm-booking-side mm-reveal">
+              <div className="mm-direct-card">
+                <h3>Prefere falar directamente com a recepção?</h3>
+                <p style={{ margin: 0, fontSize: 15, color: 'var(--ink-secondary)' }}>
+                  A nossa equipa confirma vagas, valores de consulta e pontos de referência das
+                  unidades em Luanda.
+                </p>
+                <div className="mm-direct-phones">
+                  <a href="tel:+244937980762">
+                    <Phone size={16} color="#B85A34" />
+                    <span>+244 937 980 762 (WhatsApp & Principal)</span>
+                  </a>
+                  <a href="tel:+244942402781">
+                    <Phone size={16} color="#B85A34" />
+                    <span>+244 942 402 781 (Linha secundária)</span>
+                  </a>
+                </div>
+                <div style={{ paddingTop: 4 }}>
+                  <a
+                    href="https://wa.me/244937980762?text=Ol%C3%A1%20Cl%C3%ADnica%20Muana%20Milunga!%20Gostaria%20de%20marcar%20atendimento."
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mm-btn mm-btn-forest mm-btn-sm"
+                  >
+                    <MessageCircle size={15} />
+                    <span>Abrir WhatsApp oficial</span>
+                  </a>
+                </div>
+              </div>
+
+              <div>
+                <span className="mm-eyebrow">Perguntas frequentes</span>
+                <div className="mm-faq-list">
+                  {FAQ_ITEMS.map((item, idx) => {
+                    const isOpen = openFaq === idx;
+                    return (
+                      <div key={item.q} className="mm-faq-item">
+                        <button
+                          type="button"
+                          className="mm-faq-q"
+                          aria-expanded={isOpen}
+                          onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                        >
+                          <span>{item.q}</span>
+                          <ChevronDown
+                            size={17}
+                            style={{
+                              flexShrink: 0,
+                              transform: isOpen ? 'rotate(180deg)' : 'none',
+                              transition: 'transform 0.25s ease',
+                            }}
+                          />
+                        </button>
+                        {isOpen && <p className="mm-faq-a">{item.a}</p>}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 06 · PERGUNTAS FREQUENTES */}
-      <section id="faq" className="mm-section">
-        <div className="mm-wrap mm-faq-wrap">
-          <div className="mm-section-head">
-            <span className="mm-eyebrow">Esclarecimentos Directos</span>
-            <h2 className="mm-h2">Perguntas frequentes</h2>
-            <p className="mm-lead">
-              Respostas claras baseadas exclusivamente nos dados confirmados da Clínica Muana
-              Milunga.
-            </p>
-          </div>
-
-          <div className="mm-faq-list">
-            {FAQ_ITEMS.map((item) => (
-              <details key={item.q} className="mm-acc">
-                <summary>{item.q}</summary>
-                <div className="mm-acc-body">{item.a}</div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* MONUMENTAL EDITORIAL FOOTER + MANDATORY ORGANIC SEAL */}
       <footer className="mm-footer">
         <div className="mm-wrap">
-          <div className="mm-footer-monument" aria-hidden="true">
-            MUANA MILUNGA
-          </div>
-
-          <div className="mm-footer-cols">
-            <div className="mm-footer-brand-col">
-              <div className="mm-brand">
-                <MuanaMilungaMark size={42} variant="light" />
-                <span className="mm-brand-copy">
-                  <span className="mm-brand-name mm-brand-name--light">Muana Milunga</span>
-                  <span className="mm-brand-sub mm-brand-sub--light">
-                    Consultório de Medicina Natural
-                  </span>
+          <div className="mm-footer-grid">
+            <div>
+              <span className="mm-brand">
+                <span className="mm-brand-mark">
+                  <BrandMark size={26} />
                 </span>
-              </div>
-              <p>
-                Acompanhamento naturopático com o Dr. Délcio Lourenço e diagnóstico por ecografia a
-                10.000 Kz em Ex-Combatentes. Luanda, Angola.
+                <span className="mm-brand-text">
+                  <span className="mm-brand-name">Clínica Muana Milunga</span>
+                  <span className="mm-brand-sub">Consultório de Medicina Natural · Luanda</span>
+                </span>
+              </span>
+              <p className="mm-footer-bio">
+                Acompanhamento naturopático com o Dr. Délcio Lourenço em Ex-Combatentes e Viana, e
+                ecografias acessíveis a 10.000 Kz na Unidade Ex-Combatentes.
               </p>
             </div>
 
-            <div>
-              <strong>Unidades Confirmadas</strong>
+            <div className="mm-footer-col">
+              <h4>Navegação</h4>
               <ul>
-                <li>Ex-Combatentes · Seg–Sáb 08h00–18h00 (Consultas + Ecografias)</li>
-                <li>Viana · Seg–Sex 08h00–16h00 · Sáb 08h00–12h00 (Consultas)</li>
+                <li>
+                  <a href="#ecografias">Ecografias (10.000 Kz)</a>
+                </li>
+                <li>
+                  <a href="#especialidades">Especialidades</a>
+                </li>
+                <li>
+                  <a href="#dr-delcio">Dr. Délcio Lourenço</a>
+                </li>
+                <li>
+                  <a href="#unidades">Unidades</a>
+                </li>
+                <li>
+                  <a href="#agendar">Marcar consulta</a>
+                </li>
               </ul>
             </div>
 
-            <div>
-              <strong>Contactos Oficiais</strong>
-              <ul className="mm-mono">
+            <div className="mm-footer-col">
+              <h4>Unidades</h4>
+              <ul>
+                <li>Ex-Combatentes · Seg–Sáb 08h–18h</li>
+                <li>Plus Code: 57J2+GRW, Luanda</li>
+                <li>Viana · Seg–Sex 08h–16h · Sáb 08h–12h</li>
+              </ul>
+            </div>
+
+            <div className="mm-footer-col">
+              <h4>Contactos oficiais</h4>
+              <ul>
                 <li>
                   <a href="tel:+244937980762">+244 937 980 762 (WhatsApp)</a>
                 </li>
                 <li>
                   <a href="tel:+244942402781">+244 942 402 781</a>
                 </li>
+                <li>Luanda, Angola</li>
               </ul>
             </div>
           </div>
 
           <div className="mm-footer-bottom">
-            <div className="mm-footer-utils">
-              <button
-                type="button"
-                className="mm-footer-pill"
-                onClick={() => setPrivacyOpen(true)}
-              >
-                Privacidade
-              </button>
-              <button type="button" className="mm-footer-pill" onClick={onToggleMotion}>
-                {reducedMotion ? 'Ativar animações' : 'Reduzir movimento'}
-              </button>
-              <button type="button" className="mm-footer-pill" onClick={onReplayIntro}>
-                Voltar ao topo
-              </button>
-            </div>
-
+            <span>
+              © {new Date().getFullYear()} Clínica Muana Milunga. Cuidado complementar que não
+              substitui emergências hospitalares.
+            </span>
             <a
               href="https://www.organicmidia.art/"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noreferrer"
               className="mm-organic-seal"
             >
-              engineered by <strong>Organic</strong>
+              <span>engineered by</span>
+              <strong>Organic</strong>
             </a>
           </div>
         </div>
       </footer>
-
-      {/* MOBILE STICKY QUICK ACTION BAR */}
-      <nav className="mm-mobile-dock" aria-label="Acções rápidas móveis">
-        <a href="tel:+244937980762" className="mm-dock-btn mm-dock-btn--outline">
-          <Phone size={15} />
-          <span>Ligar</span>
-        </a>
-        <a
-          href="https://wa.me/244937980762?text=Ol%C3%A1%20Cl%C3%ADnica%20Muana%20Milunga!%20Gostaria%20de%20marcar%20consulta%20ou%20ecografia."
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mm-dock-btn mm-dock-btn--wa"
-        >
-          <MessageCircle size={15} />
-          <span>WhatsApp</span>
-        </a>
-        <a href="#agendar" className="mm-dock-btn mm-dock-btn--primary">
-          <Calendar size={15} />
-          <span>Agendar</span>
-        </a>
-      </nav>
-
-      {privacyOpen && (
-        <div
-          className="mm-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="privacy-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setPrivacyOpen(false);
-          }}
-        >
-          <div className="mm-modal-card">
-            <div className="mm-modal-head">
-              <h3 id="privacy-modal-title">Política de Privacidade</h3>
-              <button
-                type="button"
-                className="mm-icon-btn"
-                onClick={() => setPrivacyOpen(false)}
-                aria-label="Fechar política de privacidade"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <p>
-              Os dados inseridos no formulário de marcação (nome, idade, WhatsApp, consulta,
-              ecografia, data e unidade) servem apenas para compor o seu resumo de atendimento e só
-              são transmitidos quando clica voluntariamente para enviar no WhatsApp oficial (
-              <span className="mm-mono">+244 937 980 762</span>).
-            </p>
-            <p style={{ marginTop: '0.75rem' }}>
-              Não utilizamos cookies de rastreio publicitário nem vendemos dados clínicos a
-              terceiros. Apenas as preferências visuais (modo claro/escuro e movimento) são
-              guardadas localmente no seu navegador.
-            </p>
-          </div>
-        </div>
-      )}
     </>
   );
 };
