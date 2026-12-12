@@ -164,13 +164,6 @@ export const Header: React.FC<HeaderProps> = ({
                   {l.label}
                 </a>
               ))}
-              <a
-                href="/design-system.html"
-                className="mm-drawer-link"
-                onClick={() => setDrawerOpen(false)}
-              >
-                Design System (v2.0)
-              </a>
             </nav>
 
             <div className="mm-drawer-prefs">

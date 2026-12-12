@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+﻿import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 // @ts-expect-error Shared ESM Node engine
@@ -72,13 +72,6 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         notFound: resolve(__dirname, '404.html'),
-        designSystem: resolve(__dirname, 'design-system.html'),
-      },
-      output: {
-        manualChunks: {
-          three: ['three'],
-          r3f: ['@react-three/fiber', '@react-three/drei'],
-        },
       },
     },
   },

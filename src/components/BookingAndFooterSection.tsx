@@ -536,17 +536,11 @@ export const BookingAndFooterSection: React.FC<BookingAndFooterSectionProps> = (
                 Privacidade
               </button>
               <button type="button" className="mm-footer-pill" onClick={onToggleMotion}>
-                {reducedMotion ? 'Ativar 3D' : 'Reduzir movimento'}
+                {reducedMotion ? 'Ativar animações' : 'Reduzir movimento'}
               </button>
               <button type="button" className="mm-footer-pill" onClick={onReplayIntro}>
-                Rever abertura
+                Voltar ao topo
               </button>
-              <a href="/design-system.html" className="mm-footer-pill">
-                Design System
-              </a>
-              <a href="/404.html" className="mm-footer-pill">
-                404
-              </a>
             </div>
 
             <a

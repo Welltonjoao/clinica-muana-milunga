@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useProgress } from '@react-three/drei';
+import React from 'react';
 
 interface BrandMarkProps {
   size?: number;
@@ -8,8 +7,7 @@ interface BrandMarkProps {
 }
 
 /**
- * Official Vector Emblem of Clínica Muana Milunga:
- * 13 Cerulean Botanical Leaves (#0B8AD9) + Vital Amber Figure & Cradling Hands (#EE9E23)
+ * Official vector emblem: 13 cerulean botanical leaves + vital amber figure and cradling hands.
  */
 export const MuanaMilungaMark: React.FC<BrandMarkProps> = React.memo(
   ({ size = 44, variant = 'color', className }) => {
@@ -55,107 +53,40 @@ export const MuanaMilungaMark: React.FC<BrandMarkProps> = React.memo(
   }
 );
 
-interface BotanicalPreloaderProps {
-  visible: boolean;
-  reducedMotion: boolean;
-  onComplete: () => void;
-}
+/** Decorative topographic contour lines — the clinic's quiet signature background. */
+export const TopoLines: React.FC<{ className?: string }> = ({ className }) => (
+  <svg
+    className={className}
+    viewBox="0 0 800 600"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1"
+    aria-hidden="true"
+    preserveAspectRatio="xMidYMid slice"
+  >
+    {Array.from({ length: 14 }).map((_, i) => (
+      <path
+        key={i}
+        d={`M-20 ${70 + i * 38} C ${140 + i * 6} ${10 + i * 34}, ${280 - i * 4} ${150 + i * 30}, ${420} ${90 + i * 36} S ${660 + i * 5} ${20 + i * 38}, 840 ${100 + i * 34}`}
+      />
+    ))}
+  </svg>
+);
 
-export const BotanicalPreloader: React.FC<BotanicalPreloaderProps> = ({
-  visible,
-  reducedMotion,
-  onComplete,
-}) => {
-  const onCompleteRef = useRef(onComplete);
-  onCompleteRef.current = onComplete;
-
-  const { active, progress } = useProgress();
-  const [minElapsed, setMinElapsed] = useState(false);
-  const [forceDone, setForceDone] = useState(false);
-  const [exiting, setExiting] = useState(false);
-  const startedExit = useRef(false);
-
-  useEffect(() => {
-    if (!visible) return;
-    startedExit.current = false;
-    setExiting(false);
-    setMinElapsed(false);
-    setForceDone(false);
-
-    const tMin = window.setTimeout(() => setMinElapsed(true), reducedMotion ? 160 : 720);
-    const tMax = window.setTimeout(() => setForceDone(true), 2200);
-    return () => {
-      window.clearTimeout(tMin);
-      window.clearTimeout(tMax);
-    };
-  }, [visible, reducedMotion]);
-
-  useEffect(() => {
-    if (!visible || startedExit.current) return;
-    const ready = (!active && progress >= 80) || forceDone || minElapsed;
-    if (!minElapsed || !ready) return;
-
-    startedExit.current = true;
-    if (reducedMotion) {
-      onCompleteRef.current();
-      return;
-    }
-    setExiting(true);
-    const tOut = window.setTimeout(() => onCompleteRef.current(), 520);
-    return () => window.clearTimeout(tOut);
-  }, [visible, minElapsed, active, progress, forceDone, reducedMotion]);
-
-  if (!visible) return null;
-
-  const pct = Math.min(100, Math.round(!active ? 100 : Math.max(24, progress)));
-  const r = 74;
-  const circ = 2 * Math.PI * r;
-  const offset = circ * (1 - pct / 100);
-
-  return (
-    <div
-      className={`mm-preloader ${exiting ? 'is-exiting' : ''}`}
-      role="status"
-      aria-label="A carregar Clínica Muana Milunga"
-    >
-      <div className="mm-preloader-stage">
-        <div className="mm-preloader-medallion">
-          <div className="mm-preloader-glow" aria-hidden="true" />
-          <svg className="mm-preloader-ring" viewBox="0 0 164 164" aria-hidden="true">
-            <circle
-              cx="82"
-              cy="82"
-              r={r}
-              fill="none"
-              stroke="rgba(247, 244, 238, 0.14)"
-              strokeWidth="1.2"
-            />
-            <circle
-              cx="82"
-              cy="82"
-              r={r}
-              fill="none"
-              stroke="#EE9E23"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeDasharray={circ}
-              strokeDashoffset={offset}
-              className="mm-preloader-arc"
-            />
-          </svg>
-          <MuanaMilungaMark size={74} variant="light" />
-        </div>
-
-        <div className="mm-preloader-copy">
-          <span className="mm-preloader-title">Clínica Muana Milunga</span>
-          <span className="mm-preloader-sub">
-            CONSULTÓRIO DE MEDICINA NATURAL &amp; ECOGRAFIAS
-          </span>
-          <span className="mm-preloader-meta">
-            EX-COMBATENTES · VIANA · LUANDA ({pct}%)
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-};
+/** Concentric acoustic arcs — echoes the ultrasound beam without any 3D. */
+export const EchoArcs: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 240 140" fill="none" aria-hidden="true">
+    {[24, 48, 72, 96, 120].map((r, i) => (
+      <path
+        key={r}
+        className="mm-echo-arc"
+        style={{ animationDelay: `${i * 0.28}s` }}
+        d={`M ${120 - r} 130 A ${r} ${r} 0 0 1 ${120 + r} 130`}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    ))}
+    <circle cx="120" cy="130" r="5" fill="currentColor" />
+  </svg>
+);

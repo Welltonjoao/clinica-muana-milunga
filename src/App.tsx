@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BotanicalPreloader } from './components/BrandMark';
 import { Header, type ClinicStatusTelemetry, type ThemeMode } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { ManifestoSection } from './components/ManifestoSection';
 import { UltrasoundStudioSection } from './components/UltrasoundStudioSection';
-import { Specialties3DSection } from './components/Specialties3DSection';
+import { SpecialtiesSection } from './components/SpecialtiesSection';
 import { DoctorAndUnitsSection } from './components/DoctorAndUnitsSection';
 import { BookingAndFooterSection, type BookingDraft } from './components/BookingAndFooterSection';
 
@@ -47,13 +47,10 @@ export const App: React.FC = () => {
     if (saved === 'dark' || saved === 'light') return saved;
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
-
   const [reducedMotion, setReducedMotion] = useState<boolean>(
     () => window.localStorage.getItem('mm-motion') === 'reduced'
   );
-  const [preloaderVisible, setPreloaderVisible] = useState<boolean>(true);
   const [status, setStatus] = useState<ClinicStatusTelemetry>(() => computeClientStatusFallback());
-
   const [bookingDraft, setBookingDraft] = useState<BookingDraft>({
     consulta: 'Apenas Ecografia',
     ecografia: 'Ecografia pélvica',
@@ -74,23 +71,42 @@ export const App: React.FC = () => {
     let active = true;
     fetch('/api/status')
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (active && data?.ok) {
+      .then((d) => {
+        if (active && d?.ok) {
           setStatus({
-            luandaTime: data.luandaTime,
-            activeCampaign: data.activeCampaign,
-            exCombatentes: data.exCombatentes,
-            viana: data.viana,
+            luandaTime: d.luandaTime,
+            activeCampaign: d.activeCampaign,
+            exCombatentes: d.exCombatentes,
+            viana: d.viana,
           });
         }
       })
-      .catch(() => {
-        /* local WAT fallback stays active */
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  // Soft reveal on scroll (disabled when motion is reduced)
+  useEffect(() => {
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') return;
+    const els = document.querySelectorAll<HTMLElement>(
+      '.mm-section .mm-wrap > header, .mm-section-head, .mm-spec-layout, .mm-eco-layout, .mm-doctor-grid, .mm-units-grid, .mm-booking-grid, .mm-process-list, .mm-faq-list'
+    );
+    els.forEach((el) => el.classList.add('mm-reveal'));
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [reducedMotion]);
 
   const scrollToBooking = useCallback(() => {
     document
@@ -111,12 +127,11 @@ export const App: React.FC = () => {
   );
 
   const handleApplyClinicalPath = useCallback(
-    (payload: { consulta: string; ecografia: string; unidade: string }) => {
+    (p: { consulta: string; ecografia: string; unidade: string }) => {
       setBookingDraft({
-        consulta: payload.consulta,
-        ecografia: payload.ecografia,
-        unidade:
-          payload.unidade === 'Unidade Viana' ? 'Unidade Viana' : 'Unidade Ex-Combatentes',
+        consulta: p.consulta,
+        ecografia: p.ecografia,
+        unidade: p.unidade === 'Unidade Viana' ? 'Unidade Viana' : 'Unidade Ex-Combatentes',
       });
       scrollToBooking();
     },
@@ -124,13 +139,13 @@ export const App: React.FC = () => {
   );
 
   const handleSelectUnit = useCallback(
-    (unitName: 'Unidade Ex-Combatentes' | 'Unidade Viana') => {
+    (unit: 'Unidade Ex-Combatentes' | 'Unidade Viana') => {
       setBookingDraft((prev) => ({
         ...prev,
-        unidade: unitName,
-        ecografia: unitName === 'Unidade Viana' ? 'Nenhuma' : prev.ecografia,
+        unidade: unit,
+        ecografia: unit === 'Unidade Viana' ? 'Nenhuma' : prev.ecografia,
         consulta:
-          unitName === 'Unidade Viana' && prev.consulta.includes('Ecografia')
+          unit === 'Unidade Viana' && prev.consulta.includes('Ecografia')
             ? 'Consulta de Urologia'
             : prev.consulta,
       }));
@@ -145,12 +160,6 @@ export const App: React.FC = () => {
         Saltar para o conteúdo principal
       </a>
 
-      <BotanicalPreloader
-        visible={preloaderVisible}
-        reducedMotion={reducedMotion}
-        onComplete={() => setPreloaderVisible(false)}
-      />
-
       <Header
         status={status}
         theme={theme}
@@ -160,26 +169,17 @@ export const App: React.FC = () => {
       />
 
       <main id="conteudo">
-        <HeroSection status={status} onQuickSelectEco={handleBookEco} />
-
-        <UltrasoundStudioSection reducedMotion={reducedMotion} onBookEco={handleBookEco} />
-
-        <Specialties3DSection
-          reducedMotion={reducedMotion}
-          onApplyClinicalPath={handleApplyClinicalPath}
-        />
-
+        <HeroSection status={status} />
+        <ManifestoSection />
+        <UltrasoundStudioSection onBookEco={handleBookEco} />
+        <SpecialtiesSection onApplyClinicalPath={handleApplyClinicalPath} />
         <DoctorAndUnitsSection status={status} onSelectUnit={handleSelectUnit} />
-
         <BookingAndFooterSection
           draft={bookingDraft}
           reducedMotion={reducedMotion}
           onDraftChange={setBookingDraft}
           onToggleMotion={() => setReducedMotion((m) => !m)}
-          onReplayIntro={() => {
-            window.scrollTo({ top: 0, behavior: 'auto' });
-            setPreloaderVisible(true);
-          }}
+          onReplayIntro={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         />
       </main>
     </div>

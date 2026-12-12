@@ -1,230 +1,162 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Clock, HelpCircle, Info, ShieldCheck, Sparkles, X } from 'lucide-react';
-import {
-  ECOGRAFIAS_LIST,
-  type EcoCategory,
-  type EcografiaSpec,
-} from '../data/clinicalCatalog';
-import { UltrasoundProbe3D } from './UltrasoundProbe3D';
+import { ArrowRight, Clock, HelpCircle, ShieldCheck, X } from 'lucide-react';
+import { ECOGRAFIAS_LIST, type EcoCategory } from '../data/clinicalCatalog';
+import { EchoArcs } from './BrandMark';
 
 interface UltrasoundStudioSectionProps {
-  reducedMotion: boolean;
   onBookEco: (examName: string) => void;
 }
 
 const FILTER_TABS: Array<{ id: EcoCategory; label: string }> = [
-  { id: 'all', label: 'Todas (10)' },
-  { id: 'feminina', label: 'Saúde Feminina (5)' },
-  { id: 'masculina', label: 'Saúde Masculina (2)' },
-  { id: 'geral', label: 'Geral & Abdominal (3)' },
+  { id: 'all', label: 'Todas' },
+  { id: 'feminina', label: 'Saúde feminina' },
+  { id: 'masculina', label: 'Saúde masculina' },
+  { id: 'geral', label: 'Geral' },
 ];
 
-export const UltrasoundStudioSection: React.FC<UltrasoundStudioSectionProps> = ({
-  reducedMotion,
-  onBookEco,
-}) => {
+export const UltrasoundStudioSection: React.FC<UltrasoundStudioSectionProps> = ({ onBookEco }) => {
   const [filter, setFilter] = useState<EcoCategory>('all');
-  const [selectedEco, setSelectedEco] = useState<EcografiaSpec>(ECOGRAFIAS_LIST[0]);
-  const [dopplerModalOpen, setDopplerModalOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState(ECOGRAFIAS_LIST[0].id);
+  const [dopplerOpen, setDopplerOpen] = useState(false);
 
-  const visibleExams = useMemo(
-    () =>
-      filter === 'all'
-        ? ECOGRAFIAS_LIST
-        : ECOGRAFIAS_LIST.filter((e) => e.category === filter),
+  const visible = useMemo(
+    () => (filter === 'all' ? ECOGRAFIAS_LIST : ECOGRAFIAS_LIST.filter((e) => e.category === filter)),
     [filter]
   );
+  const selected = ECOGRAFIAS_LIST.find((e) => e.id === selectedId) ?? ECOGRAFIAS_LIST[0];
+  const selectedIndex = ECOGRAFIAS_LIST.findIndex((e) => e.id === selected.id) + 1;
 
   return (
-    <section id="ecografias" className="mm-section mm-section--band">
+    <section id="ecografias" className="mm-section mm-eco">
       <div className="mm-wrap">
-        <div className="mm-section-head mm-split-head">
+        <header className="mm-eco-head">
           <div>
             <span className="mm-eyebrow mm-eyebrow--light">
-              Diagnóstico por Imagem · Exclusivo Unidade Ex-Combatentes
+              Diagnóstico por imagem · só na Unidade Ex-Combatentes
             </span>
             <h2 className="mm-h2">
-              Estúdio interactivo de ecografias a <span className="mm-mono">10.000 Kz</span>.
+              Dez ecografias.
+              <br />
+              Um preço claro: <em className="mm-mono">10.000 Kz</em>.
             </h2>
           </div>
           <p className="mm-lead mm-lead--light">
-            Seleccione qualquer um dos 10 exames confirmados para consultar de imediato a preparação
-            recomendada (jejum, hidratação ou exame directo) e pré-preencher a sua marcação em
-            Ex-Combatentes.
+            Escolha o exame e veja logo o preparo — jejum, bexiga cheia ou exame directo — antes de
+            sair de casa.
           </p>
-        </div>
+        </header>
 
-        <div className="mm-eco-studio">
-          {/* Left Interactive 3D Transducer + Live Exam Preparation Dossier */}
-          <aside className="mm-eco-inspector" aria-live="polite">
-            <div className="mm-eco-3d-header">
-              <span className="mm-price-badge mm-mono">
-                <strong>10.000 Kz</strong> · Ex-Combatentes
-              </span>
-              <span className="mm-3d-hint mm-mono">
-                <Sparkles size={12} /> Sonda 3D Interactiva
-              </span>
-            </div>
-
-            <UltrasoundProbe3D
-              accentHex={selectedEco.probeLightHex}
-              examName={selectedEco.name}
-              reducedMotion={reducedMotion}
-            />
-
-            <div className="mm-eco-dossier">
-              <span className="mm-mono mm-eco-zone">{selectedEco.zone}</span>
-              <h3 className="mm-eco-dossier-title">{selectedEco.name}</h3>
-              <p className="mm-eco-dossier-sub">{selectedEco.shortDesc}</p>
-
-              <div className="mm-prep-box">
-                <div className="mm-prep-head">
-                  <Info size={15} />
-                  <strong>Preparação recomendada: {selectedEco.prepTag}</strong>
-                </div>
-                <p>{selectedEco.prepInstruction}</p>
-              </div>
-
-              <div className="mm-eco-meta-row mm-mono">
-                <span>
-                  <Clock size={13} /> ~{selectedEco.durationMin} min · Seg–Sáb 08h–18h
-                </span>
-                <span>
-                  <ShieldCheck size={13} /> Confirmação via WhatsApp
-                </span>
-              </div>
-
-              <div className="mm-eco-cta-row">
+        <div className="mm-eco-layout">
+          <div className="mm-eco-index">
+            <div className="mm-filter-bar" role="tablist" aria-label="Filtrar ecografias">
+              {FILTER_TABS.map((t) => (
                 <button
-                  type="button"
-                  className="mm-btn mm-btn--accent mm-btn--full"
-                  onClick={() => onBookEco(selectedEco.name)}
-                >
-                  <span>Agendar {selectedEco.name}</span>
-                  <ArrowRight size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="mm-link-subtle"
-                  onClick={() => setDopplerModalOpen(true)}
-                >
-                  <HelpCircle size={14} />
-                  <span>Procura ecografia Doppler ou da tiroide?</span>
-                </button>
-              </div>
-            </div>
-          </aside>
-
-          {/* Right Filterable 10-Exam Selector + Illustrative Ambient Context */}
-          <div className="mm-eco-catalog">
-            <div className="mm-filter-bar" role="tablist" aria-label="Filtrar ecografias por área">
-              {FILTER_TABS.map((tab) => (
-                <button
-                  key={tab.id}
+                  key={t.id}
                   type="button"
                   role="tab"
-                  aria-selected={filter === tab.id}
-                  className={`mm-filter-pill ${filter === tab.id ? 'is-active' : ''}`}
-                  onClick={() => setFilter(tab.id)}
+                  aria-selected={filter === t.id}
+                  className={`mm-filter-pill ${filter === t.id ? 'is-active' : ''}`}
+                  onClick={() => setFilter(t.id)}
                 >
-                  {tab.label}
+                  {t.label}
                 </button>
               ))}
             </div>
 
-            <div className="mm-eco-grid" role="list">
-              {visibleExams.map((exam) => {
-                const isSelected = selectedEco.id === exam.id;
+            <ul className="mm-eco-rows">
+              {visible.map((e) => {
+                const idx = ECOGRAFIAS_LIST.findIndex((x) => x.id === e.id) + 1;
+                const active = e.id === selected.id;
                 return (
-                  <div
-                    key={exam.id}
-                    role="listitem"
-                    className={`mm-eco-card ${isSelected ? 'is-selected' : ''}`}
-                  >
+                  <li key={e.id}>
                     <button
                       type="button"
-                      className="mm-eco-card-select"
-                      onClick={() => setSelectedEco(exam)}
-                      aria-pressed={isSelected}
+                      className={`mm-eco-row ${active ? 'is-active' : ''}`}
+                      aria-pressed={active}
+                      onClick={() => setSelectedId(e.id)}
                     >
-                      <div className="mm-eco-card-top">
-                        <strong>{exam.name}</strong>
-                        <span className="mm-mono mm-eco-card-price">{exam.priceFormatted}</span>
-                      </div>
-                      <span className="mm-eco-card-desc">{exam.shortDesc}</span>
-                      <span className="mm-mono mm-eco-card-prep">{exam.prepTag}</span>
+                      <span className="mm-eco-row-n mm-mono">{String(idx).padStart(2, '0')}</span>
+                      <span className="mm-eco-row-main">
+                        <strong>{e.name}</strong>
+                        <small>{e.shortDesc}</small>
+                      </span>
+                      <span className="mm-eco-row-prep mm-mono">{e.prepTag}</span>
+                      <ArrowRight size={16} className="mm-eco-row-arrow" />
                     </button>
-
-                    <button
-                      type="button"
-                      className="mm-eco-quick-book"
-                      onClick={() => onBookEco(exam.name)}
-                      aria-label={`Marcar ${exam.name} por 10.000 Kz`}
-                    >
-                      <span>Marcar</span>
-                      <ArrowRight size={14} />
-                    </button>
-                  </div>
+                  </li>
                 );
               })}
+            </ul>
+
+            <button type="button" className="mm-link-subtle" onClick={() => setDopplerOpen(true)}>
+              <HelpCircle size={14} />
+              <span>Procura Doppler ou tiroide?</span>
+            </button>
+          </div>
+
+          <aside className="mm-eco-dossier" aria-live="polite">
+            <EchoArcs className="mm-eco-arcs" />
+            <span className="mm-eco-dossier-n mm-mono">
+              {String(selectedIndex).padStart(2, '0')} / 10
+            </span>
+            <span className="mm-eco-zone mm-mono">{selected.zone}</span>
+            <h3>{selected.name}</h3>
+            <p className="mm-eco-dossier-sub">{selected.shortDesc}</p>
+
+            <div className="mm-prep-box">
+              <strong>Preparo · {selected.prepTag}</strong>
+              <p>{selected.prepInstruction}</p>
             </div>
 
-            {/* Editorial Suite Reference Banner (Explicitly tagged illustrative per DESIGN.md) */}
-            <div className="mm-eco-suite-banner">
-              <div className="mm-eco-suite-thumb">
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcSet="/assets/editorial/ultrasound-suite-illustrative-640.webp"
-                  />
-                  <img
-                    src="/assets/editorial/ultrasound-suite-illustrative.jpg"
-                    alt="Ambiente sereno de diagnóstico por imagem (direcção de arte ilustrativa)"
-                    loading="lazy"
-                    width={640}
-                    height={478}
-                  />
-                </picture>
-              </div>
-              <div className="mm-eco-suite-copy">
-                <span className="mm-illustrative-badge">Direcção de arte · Ilustrativa</span>
-                <strong>Atendimento em Ex-Combatentes (Seg–Sáb · 08h00 às 18h00)</strong>
-                <p>
-                  Todos os 10 exames são realizados exclusivamente na Unidade Ex-Combatentes. A
-                  fotografia ao lado tem carácter ilustrativo de ambiente clínico.
-                </p>
-              </div>
+            <ul className="mm-eco-meta mm-mono">
+              <li>
+                <Clock size={13} /> ~{selected.durationMin} min
+              </li>
+              <li>
+                <ShieldCheck size={13} /> Confirmação por WhatsApp
+              </li>
+            </ul>
+
+            <div className="mm-eco-price">
+              <span className="mm-mono">{selected.priceFormatted}</span>
+              <button
+                type="button"
+                className="mm-btn mm-btn--accent"
+                onClick={() => onBookEco(selected.name)}
+              >
+                <span>Agendar este exame</span>
+                <ArrowRight size={16} />
+              </button>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
 
-      {dopplerModalOpen && (
+      {dopplerOpen && (
         <div
           className="mm-modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="doppler-modal-title"
+          aria-labelledby="doppler-title"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setDopplerModalOpen(false);
+            if (e.target === e.currentTarget) setDopplerOpen(false);
           }}
         >
           <div className="mm-modal-card">
             <div className="mm-modal-head">
-              <h3 id="doppler-modal-title">Ecografia Doppler e da Tiroide</h3>
+              <h3 id="doppler-title">Doppler e tiroide</h3>
               <button
                 type="button"
                 className="mm-icon-btn"
-                onClick={() => setDopplerModalOpen(false)}
-                aria-label="Fechar esclarecimento"
+                onClick={() => setDopplerOpen(false)}
+                aria-label="Fechar"
               >
                 <X size={18} />
               </button>
             </div>
             <p>
-              Estes exames específicos não integram a lista principal dos 10 exames a{' '}
-              <strong className="mm-mono">10.000 Kz</strong>. Confirme directamente a sua
-              disponibilidade actual com a recepção pelo número{' '}
+              Estes exames não integram os 10 a <strong className="mm-mono">10.000 Kz</strong>.
+              Confirme a disponibilidade com a recepção:{' '}
               <a href="tel:+244937980762" className="mm-mono mm-inline-accent">
                 +244 937 980 762
               </a>
